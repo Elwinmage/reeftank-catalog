@@ -4,6 +4,17 @@
 
 > Part of the [**ReefTech Project Ecosystem**](https://elwinmage.github.io/reeftank/)
 
+<p align="center">
+  <img src="icon.png" width="128" alt="reeftank-catalog"/>
+</p>
+
+[![GH-release](https://img.shields.io/github/v/release/Elwinmage/reeftank-catalog.svg?style=flat-square)](https://github.com/Elwinmage/reeftank-catalog/releases)
+[![GH-last-commit](https://img.shields.io/github/last-commit/Elwinmage/reeftank-catalog.svg?style=flat-square)](https://github.com/Elwinmage/reeftank-catalog/commits/main)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Elwinmage/reeftank-catalog/tests.yml?branch=main&style=flat-square&label=tests)](https://github.com/Elwinmage/reeftank-catalog/actions/workflows/tests.yml)
+[![README lists](https://img.shields.io/github/actions/workflow/status/Elwinmage/reeftank-catalog/readme.yml?branch=main&style=flat-square&label=README)](https://github.com/Elwinmage/reeftank-catalog/actions/workflows/readme.yml)
+[![Assets: CC BY 4.0](https://img.shields.io/badge/Assets-CC%20BY%204.0-lightgrey.svg?style=flat-square)](LICENSE.md)
+[![Scripts: MIT](https://img.shields.io/badge/Scripts-MIT-yellow.svg?style=flat-square)](LICENSE.md)
+
 [<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="5%" alt="English" title="English"/>](README.md) [<img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="5%" alt="Français" title="Français"/>](README.fr.md) [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="5%" alt="Deutsch" title="Deutsch"/>](README.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="5%" alt="Español" title="Español"/>](README.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="5%" alt="Italiano" title="Italiano"/>](README.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="5%" alt="Nederlands" title="Nederlands"/>](README.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="5%" alt="Polski" title="Polski"/>](README.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="5%" alt="Português" title="Português"/>](README.pt.md)
 
 Fish, coral, plant and invertebrate species for the aquarium view of [ha-reef-card](https://github.com/Elwinmage/ha-reef-card), served by the [ReefTank integration](https://github.com/Elwinmage/ha-reeftank-component).

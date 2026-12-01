@@ -58,6 +58,48 @@ FLAGS = {"en": "gb"}
 REPO_CARD = "https://github.com/Elwinmage/ha-reef-card"
 REPO_INTEGRATION = "https://github.com/Elwinmage/ha-reeftank-component"
 SITE = "https://elwinmage.github.io/reeftank/"
+REPO = "https://github.com/Elwinmage/reeftank-catalog"
+SHIELDS = "https://img.shields.io"
+#: Icon of the repository, centered at the top of every README
+ICON = '<p align="center">\n  <img src="icon.png" width="128" alt="reeftank-catalog"/>\n</p>'
+#: Badges under the icon, the same in every language: label, picture, link
+BADGE_LIST = (
+    (
+        "GH-release",
+        "github/v/release/Elwinmage/reeftank-catalog.svg?style=flat-square",
+        f"{REPO}/releases",
+    ),
+    (
+        "GH-last-commit",
+        "github/last-commit/Elwinmage/reeftank-catalog.svg?style=flat-square",
+        f"{REPO}/commits/main",
+    ),
+    (
+        "Tests",
+        (
+            "github/actions/workflow/status/Elwinmage/reeftank-catalog/tests.yml"
+            "?branch=main&style=flat-square&label=tests"
+        ),
+        f"{REPO}/actions/workflows/tests.yml",
+    ),
+    (
+        "README lists",
+        (
+            "github/actions/workflow/status/Elwinmage/reeftank-catalog/readme.yml"
+            "?branch=main&style=flat-square&label=README"
+        ),
+        f"{REPO}/actions/workflows/readme.yml",
+    ),
+    (
+        "Assets: CC BY 4.0",
+        "badge/Assets-CC%20BY%204.0-lightgrey.svg?style=flat-square",
+        "LICENSE.md",
+    ),
+    ("Scripts: MIT", "badge/Scripts-MIT-yellow.svg?style=flat-square", "LICENSE.md"),
+)
+BADGES = "\n".join(
+    f"[![{label}]({SHIELDS}/{picture})]({link})" for label, picture, link in BADGE_LIST
+)
 #: Animated pictures of the "How it works" part (built by scripts/make_demo.py)
 DEMO_IMAGES = (
     ("docs/img/demo-emperor-angelfish.webp", "Pomacanthus imperator"),
@@ -999,6 +1041,8 @@ def block(species: dict[str, list[dict[str, Any]]], lang: str) -> str:
     parts = [
         BEGIN,
         f"> {texts['ecosystem']}",
+        ICON,
+        BADGES,
         language_bar(lang),
         texts["intro"],
         demo(lang),

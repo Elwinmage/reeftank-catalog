@@ -169,6 +169,17 @@ def test_translations_keep_the_ecosystem_block(tmp_path: Path) -> None:
     assert filled in french.read_text(encoding="utf-8")
 
 
+def test_every_readme_opens_with_the_icon_and_the_badges(tmp_path: Path) -> None:
+    """Icon, badges, then the flags: the same header in every language."""
+    rendered = make_readme.render(catalog(tmp_path))
+    for lang in validate.LANGUAGES:
+        text = rendered[make_readme.readme_name(lang)]
+        icon, badges = text.index(make_readme.ICON), text.index(make_readme.BADGES)
+        assert text.index("<!-- species:begin") < icon < badges, lang
+        assert badges < text.index(make_readme.language_bar(lang)), lang
+    assert make_readme.BADGES.count("img.shields.io") == 6
+
+
 def test_every_language_explains_how_it_works(tmp_path: Path) -> None:
     """The animated pictures come right after the introduction, in every language."""
     assert set(make_readme.DEMO) == set(validate.LANGUAGES) == set(make_readme.DEMO_LD)
