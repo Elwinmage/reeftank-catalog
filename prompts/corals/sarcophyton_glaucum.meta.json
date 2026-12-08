@@ -1,0 +1,31 @@
+{
+  "names": {
+    "en": "Toadstool leather coral",
+    "fr": "Corail cuir champignon",
+    "de": "Pilzlederkoralle",
+    "es": "Coral cuero hongo",
+    "it": "Corallo cuoio fungo",
+    "nl": "Paddenstoelleerkoraal",
+    "pl": "Koral skórzasty grzybowy",
+    "pt": "Coral-couro cogumelo"
+  },
+  "scientific": "Sarcophyton glaucum",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    15,
+    50
+  ],
+  "palette": [
+    {
+      "fluo": false
+    },
+    {
+      "fluo": false
+    },
+    {
+      "fluo": false
+    }
+  ]
+}

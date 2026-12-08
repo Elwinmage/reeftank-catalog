@@ -1,0 +1,31 @@
+{
+  "names": {
+    "en": "Flowerpot coral",
+    "fr": "Corail pot de fleurs",
+    "de": "Blumentopfkoralle",
+    "es": "Coral maceta de flores",
+    "it": "Corallo vaso di fiori",
+    "nl": "Bloempotkoraal",
+    "pl": "Koral doniczkowy",
+    "pt": "Coral vaso de flores"
+  },
+  "scientific": "Goniopora lobata",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    10,
+    30
+  ],
+  "palette": [
+    {
+      "fluo": false
+    },
+    {
+      "fluo": true
+    },
+    {
+      "fluo": false
+    }
+  ]
+}

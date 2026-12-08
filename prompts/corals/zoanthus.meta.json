@@ -1,0 +1,31 @@
+{
+  "names": {
+    "en": "Button polyps",
+    "fr": "Zoanthus",
+    "de": "Krustenanemone",
+    "es": "Zoantus",
+    "it": "Zoantidi",
+    "nl": "Zoanthus",
+    "pl": "Zoantusy",
+    "pt": "Zoantídeos"
+  },
+  "scientific": "Zoanthus sp.",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    5,
+    20
+  ],
+  "palette": [
+    {
+      "fluo": false
+    },
+    {
+      "fluo": true
+    },
+    {
+      "fluo": false
+    }
+  ]
+}

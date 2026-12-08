@@ -16,6 +16,23 @@ motion sentence per form (shrimp, crab, hermit) on top of its clip prompts. The
 snails, the stars, the urchins and the sessile species are never animated this
 way: their still picture is what the card makes their motion from.
 
+`--section corals` makes the two clips of a coral, `day` (the colony in the
+current, played back and forth) and `close` (the polyps closing, as at night),
+from two pictures of the colony on a flat key colour: `photos/<id>-<n>.png`
+(polyps open) and `photos/<id>-closed.png` (the same colony closed, same
+camera, same place). `day` starts and ends on the open picture, `close` starts
+on it and ends on the closed one. A new coral has no entry in the catalog yet:
+its species are the `prompts/corals/<id>.meta.json` files (names, size, palette
+with the `fluo` flags; the default colours are measured on the clips), worded
+by `prompts/wan_coral.json` (one motion sentence per species and clip). The
+clips are not cut out by rembg: `coral_natural.py` keys them out and finds the
+colour zones of the palette, then the staged coral is accepted like the others.
+
+    python scripts/wan_clips.py --section corals todo
+    python scripts/wan_clips.py --section corals still xenia open   # the picture prompt
+    python scripts/wan_clips.py --section corals generate --only xenia
+    python scripts/wan_clips.py --section corals review
+
 The reference photo of a species is the one `generate_stills.py --photos photos/`
 kept (`photos/<id>-<n>.png`, the accepted ones first). With `generate --gemini`
 (and `GEMINI_API_KEY`), a fish without one gets a new photo from Gemini, asked
@@ -122,6 +139,7 @@ from PIL import Image, ImageOps
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "client"))
 import build_atlas
+import coral_natural
 import generate_stills as stills
 from generate_stills import read_descriptor, saved_photos, species_name
 from make_demo import frames_of
@@ -136,11 +154,19 @@ PROMPT_FILE = ROOT / "prompts" / "wan_clips.json"
 PROMPT_FILES = {
     "fish": PROMPT_FILE,
     "invertebrates": ROOT / "prompts" / "wan_invert.json",
+    "corals": ROOT / "prompts" / "wan_coral.json",
 }
 SECTIONS = tuple(PROMPT_FILES)
 #: `swim` is the walk of an invertebrate: the name is kept so that the whole
 #: chain (this script, `build_atlas.py`, the card) reads one set of clips.
 CLIP_NAMES = ("swim", "idle", "turn")
+#: The clips of a coral: the colony in the current, then closing for the night
+CORAL_CLIPS = ("day", "close")
+ALL_CLIPS = CLIP_NAMES + CORAL_CLIPS
+#: Where the species of the corals still to make are described (`<id>.meta.json`)
+CORAL_SEEDS = Path("prompts") / "corals"
+#: Pictures of a coral: the open one is `photos/<id>-<n>.png`, the closed one this
+CLOSED_PHOTO = "{id}-closed.png"
 DEFAULT_COMFY = "http://127.0.0.1:8188"
 WORKFLOW_NAME = "wan_workflow.json"
 #: Background removal model of rembg, and the alpha below which a pixel is dropped
@@ -218,6 +244,12 @@ def clip_prompt(
                 f"(animated with clips: {', '.join(motions)})"
             )
         prompt = prompt.replace("[MOTION]", str(motions[form] if own is None else own))
+    if "[MOTION]" in prompt:
+        # a wording with one motion sentence per species and clip (the corals)
+        sentence = spec.get("species_motions", {}).get(entry_id or "", {}).get(clip)
+        if sentence is None:
+            raise SystemExit(f"{species}: no {clip} motion in the wording")
+        prompt = prompt.replace("[MOTION]", str(sentence))
     return prompt.replace("[BACKGROUND]", background)
 
 
@@ -226,6 +258,49 @@ def entry_form(root: Path, section: str, entry_id: str) -> str | None:
     if section != "invertebrates":
         return None
     return invert_form(entry_id, read_descriptor(root / section / entry_id) or {})
+
+
+def clip_names(section: str) -> tuple[str, ...]:
+    """The clips of a section: swim, idle and turn; day and close for a coral."""
+    return CORAL_CLIPS if section == "corals" else CLIP_NAMES
+
+
+def coral_seeds(root: Path) -> dict[str, Path]:
+    """The corals described in `prompts/corals/`: id -> its `<id>.meta.json`."""
+    folder = root / CORAL_SEEDS
+    if not folder.is_dir():
+        return {}
+    return {
+        p.name.removesuffix(".meta.json"): p for p in sorted(folder.glob("*.meta.json"))
+    }
+
+
+def coral_name(root: Path, entry_id: str) -> str:
+    """The name a coral is asked for: its scientific name without the `sp.`."""
+    seed = coral_seeds(root).get(entry_id)
+    name = _read_json(seed).get("scientific") if seed else None
+    text = str(name) if name else entry_id.replace("_", " ").capitalize()
+    return text.removesuffix(" sp.")
+
+
+def coral_targets(root: Path, only: list[str] | None = None) -> list[Path]:
+    """The corals described in `prompts/corals/` and not in the catalog yet.
+
+    A coral made of Wan clips is a real animation (its atlas is the shade and
+    the mask of the clips), so the ones the catalog has are left alone.
+    """
+    return [
+        root / "corals" / entry_id
+        for entry_id in coral_seeds(root)
+        if (not only or entry_id in only)
+        and not is_real_animation(read_descriptor(root / "corals" / entry_id))
+    ]
+
+
+def clip_range(spec: dict[str, Any], clip: str) -> str:
+    """`from-to:step` of the frames of a clip `coral_natural.py` keeps."""
+    item = spec["clips"][clip]
+    return str(item.get("range") or f"0-{int(item['frames']) - 1}:1")
 
 
 def reference_background(folder: Path) -> tuple[str, tuple[int, int, int]]:
@@ -282,6 +357,8 @@ def targets(
     `forms` keeps only the entries whose form is filmed at all (see
     `animated_forms`); an entry left out is never asked for, even by `--only`.
     """
+    if section == "corals":
+        return coral_targets(root, only)
     found = []
     for folder in sorted((root / section).iterdir()):
         descriptor = read_descriptor(folder)
@@ -711,8 +788,11 @@ def make_clip(
     """Have ComfyUI make one clip of a species; the video written."""
     entry_id = folder.name
     first = upload(base, folder / "reference.png", f"{entry_id}_reference.png")
-    if spec["clips"][clip].get("last") == "mirror":
+    ending = spec["clips"][clip].get("last")
+    if ending == "mirror":
         last = upload(base, folder / "reference_mirror.png", f"{entry_id}_mirror.png")
+    elif ending == "closed":
+        last = upload(base, folder / "reference_closed.png", f"{entry_id}_closed.png")
     else:
         last = first
     seed = args.seed if args.seed is not None else random.randrange(1 << 48)
@@ -861,8 +941,147 @@ def stage(
     return staged
 
 
+def coral_photos(
+    args: argparse.Namespace, entry_id: str
+) -> tuple[Path | None, Path | None]:
+    """The open and the closed picture a coral is animated from, when kept."""
+    closed = args.photos / CLOSED_PHOTO.format(id=entry_id)
+    return reference_photo(args.photos, entry_id), closed if closed.is_file() else None
+
+
+def prepare_coral_references(
+    opened: Path, closed: Path, folder: Path, size: tuple[int, int]
+) -> None:
+    """`reference.png` (polyps open) and `reference_closed.png` of a coral folder."""
+    folder.mkdir(parents=True, exist_ok=True)
+    fit_reference(Image.open(opened), size).save(folder / "reference.png")
+    fit_reference(Image.open(closed), size).save(folder / "reference_closed.png")
+
+
+def write_coral_meta(root: Path, folder: Path, spec: dict[str, Any]) -> None:
+    """`meta.json` of the clips of a coral: the seed of the catalog, then the source.
+
+    The seed (`prompts/corals/<id>.meta.json`) is copied once; a `meta.json`
+    already in the folder (edited by hand) is kept.
+    """
+    seed = coral_seeds(root).get(folder.name)
+    if seed is not None and not (folder / "meta.json").exists():
+        shutil.copy2(seed, folder / "meta.json")
+    write_meta(folder, spec)
+
+
+def stage_coral(folder: Path, spec: dict[str, Any]) -> Path:
+    """Build the entry of a coral from its two clips, next to them; the staged entry.
+
+    `coral_natural.py` keys the clips out on their flat background, finds the
+    colour zones of the palette and writes the shade and mask atlases.
+    """
+    entry_id = folder.name
+    day, close = clip_file(folder, "day"), clip_file(folder, "close")
+    if day is None or close is None:
+        raise SystemExit(f"{entry_id}: the day and close clips are both needed")
+    out = folder / "build"
+    if (out / entry_id).exists():
+        shutil.rmtree(out / entry_id)
+    status = coral_natural.main(
+        [
+            entry_id,
+            "--day",
+            str(day),
+            "--close",
+            str(close),
+            "--day-range",
+            clip_range(spec, "day"),
+            "--close-range",
+            clip_range(spec, "close"),
+            "--fps",
+            str(int(spec.get("atlas_fps", 12))),
+            "--meta",
+            str(folder / "meta.json"),
+            "--out",
+            str(out),
+        ]
+    )
+    if status:
+        raise SystemExit(f"{entry_id}: coral_natural.py failed")
+    return out / entry_id
+
+
+def stage_entry(args: argparse.Namespace, folder: Path) -> Path:
+    """Stage a work folder the way its section is staged."""
+    if args.section == "corals":
+        return stage_coral(folder, load_spec(args.prompts))
+    return stage(args.root, folder, args.matte_model, args.matte_gpu, args.section)
+
+
+def generate_corals(args: argparse.Namespace) -> int:
+    """`generate` for the corals: both clips of each coral to make, then staged.
+
+    A coral needs its two pictures (`photos/<id>-<n>.png` open and
+    `photos/<id>-closed.png`): they are made apart (`still` prints the prompt).
+    """
+    if args.gemini:
+        print("--gemini: the pictures of a coral are made apart (see `still`)")
+        return 2
+    spec = load_spec(args.prompts)
+    workflow = load_workflow(args.workflow)
+    missing = [n for n in REQUIRED if n not in placeholders_in(workflow)]
+    if missing:
+        raise SystemExit(
+            f"{args.workflow}: no {', '.join(map(_token, missing))} (see `template`)"
+        )
+    todo = coral_targets(args.root, args.only)
+    if args.limit:
+        todo = todo[: args.limit]
+    size = (int(spec["size"][0]), int(spec["size"][1]))
+    done, failed, waiting = 0, [], 0
+    for entry in todo:
+        folder = args.work / entry.name
+        opened, closed = coral_photos(args, entry.name)
+        kept = all(
+            (folder / n).exists() for n in ("reference.png", "reference_closed.png")
+        )
+        if (opened is None or closed is None) and not kept:
+            waiting += 1
+            print(
+                f"{entry.name}: needs {args.photos}/{entry.name}-<n>.png (open) and "
+                f"{args.photos}/{CLOSED_PHOTO.format(id=entry.name)}"
+            )
+            continue
+        if opened is not None and closed is not None and (args.redo or not kept):
+            prepare_coral_references(opened, closed, folder, size)
+        write_coral_meta(args.root, folder, spec)
+        species = coral_name(args.root, entry.name)
+        try:
+            for clip in args.clips:
+                if clip_file(folder, clip) and not args.redo:
+                    continue
+                print(f"{entry.name}: {clip}...", flush=True)
+                video = make_clip(
+                    args.comfy, workflow, spec, folder, clip, species, args
+                )
+                print(f"{entry.name}: {clip} -> {video}")
+            if all(clip_file(folder, c) for c in CORAL_CLIPS):
+                stage_coral(folder, spec)
+                print(f"{entry.name}: staged, see `preview {entry.name}`")
+            done += 1
+        except ComfyError as err:
+            if err.fatal:
+                print(f"stopped on {entry.name}: {err}; start again later")
+                return 2
+            failed.append(entry.name)
+            print(f"{entry.name}: failed ({err})")
+        except SystemExit as err:  # coral_natural.py found nothing to cut out
+            failed.append(entry.name)
+            print(f"{entry.name}: failed ({err})")
+    print(f"{done} done, {len(failed)} failed, {waiting} without pictures")
+    return 1 if failed else 0
+
+
 def generate(args: argparse.Namespace) -> int:
     """`generate`: clips of the species to animate, then their staged atlas."""
+    if args.section == "corals":
+        return generate_corals(args)
     spec = load_spec(args.prompts)
     workflow = load_workflow(args.workflow)
     missing = [n for n in REQUIRED if n not in placeholders_in(workflow)]
@@ -945,8 +1164,8 @@ def build(args: argparse.Namespace) -> int:
     """`build`: stage again the species whose three clips are made."""
     built = 0
     for folder in work_entries(args.work, args.only, args.root, args.section):
-        if all(clip_file(folder, c) for c in CLIP_NAMES):
-            stage(args.root, folder, args.matte_model, args.matte_gpu, args.section)
+        if all(clip_file(folder, c) for c in clip_names(args.section)):
+            stage_entry(args, folder)
             built += 1
     print(f"{built} staged")
     return 0
@@ -959,6 +1178,8 @@ def in_section(root: Path, section: str, folder: Path) -> bool:
     commands that walk it (`build`, `review`, `gallery`) ask the catalog which
     section an id belongs to: a fish is never staged as an invertebrate.
     """
+    if section == "corals" and folder.name in coral_seeds(root):
+        return True  # a coral still to make is not in the catalog yet
     return (root / section / folder.name).is_dir()
 
 
@@ -1042,6 +1263,51 @@ def _clip_frames(
     return shown
 
 
+def coral_timeline(
+    folder: Path, desc: dict[str, Any], fps: int = PREVIEW_FPS
+) -> list[Image.Image]:
+    """The frames of a coral atlas in its default colours, played at `fps`.
+
+    The day clip three times (back and forth), then the polyps closing, then the
+    closed coral for a moment. The card recolours `shade` with the palette:
+    pixel = shade x (w1.c1 + w2.c2 + w3.c3 + (1 - w1 - w2 - w3).c4).
+    """
+    shade = np.asarray(Image.open(folder / desc["atlas"]["shade"]).convert("RGBA"))
+    mask = np.asarray(Image.open(folder / desc["atlas"]["mask"]).convert("RGBA"))
+    shade, mask = shade.astype(np.float32) / 255, mask.astype(np.float32) / 255
+    width, height = (int(v) for v in desc["frame"])
+    columns = int(desc["columns"])
+    colours = []
+    for item in (desc.get("palette") or [])[:4]:
+        text = str(item.get("default", "#808080")).lstrip("#")
+        colours.append([int(text[i : i + 2], 16) / 255 for i in (0, 2, 4)])
+    colours += [[0.5, 0.5, 0.5]] * (4 - len(colours))
+    palette = np.asarray(colours, dtype=np.float32)
+
+    def frame(index: int) -> Image.Image:
+        x, y = index % columns * width, index // columns * height
+        value = shade[y : y + height, x : x + width]
+        weights = mask[y : y + height, x : x + width, :3]
+        rest = np.clip(1 - weights.sum(axis=-1, keepdims=True), 0, 1)
+        rgb = (weights @ palette[:3] + rest * palette[3]) * value[..., :1]
+        out = np.dstack([rgb, value[..., 3]]).clip(0, 1)
+        return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
+
+    clips = desc["clips"]
+    day = list(range(clips["day"]["from"], clips["day"]["to"] + 1))
+    close = list(range(clips["close"]["from"], clips["close"]["to"] + 1))
+    cycle = day + day[-2:0:-1]
+    ticks = {
+        name: max(1, round(fps / int(clips[name].get("fps", 12)))) for name in clips
+    }
+    shown: list[Image.Image] = []
+    for index, name in [(i, "day") for i in cycle * PREVIEW_SWIMS] + [
+        (i, "close") for i in close
+    ]:
+        shown += [frame(index)] * ticks[name]
+    return shown + [shown[-1]] * fps
+
+
 def timeline(folder: Path, fps: int = PREVIEW_FPS) -> list[Image.Image]:
     """The frames of an atlas played at `fps`: swims, idle, turn, back, turn back.
 
@@ -1049,6 +1315,9 @@ def timeline(folder: Path, fps: int = PREVIEW_FPS) -> list[Image.Image]:
     which holds none of those clips: whatever single clip it has is played in
     their place, so the two sides of a preview can still be compared.
     """
+    desc = read_descriptor(folder) or {}
+    if desc.get("kind") == "coral":
+        return coral_timeline(folder, desc, fps)
     frames, clips = frames_of(folder)
     moving = "swim" if "swim" in clips else next(iter(clips), "")
     rate = {name: int(clip.get("fps", fps)) for name, clip in clips.items()}
@@ -1199,12 +1468,14 @@ def review(args: argparse.Namespace, ask: Callable[[str], str] = input) -> int:
     ]
     if not pending:
         print("nothing to review")
+    names = clip_names(args.section)
     for folder in pending:
         preview(args, folder)
         while True:
             answer = (
                 ask(
-                    f"{folder.name}: [a]ccept, [r]edo [swim idle turn], [s]kip, [q]uit: "
+                    f"{folder.name}: [a]ccept, [r]edo [{' '.join(names)}], "
+                    "[s]kip, [q]uit: "
                 )
                 .strip()
                 .lower()
@@ -1216,7 +1487,7 @@ def review(args: argparse.Namespace, ask: Callable[[str], str] = input) -> int:
                     f"{accept(args.root, folder, args.section)}"
                 )
             elif word in ("r", "redo"):
-                clips = [c for c in rest if c in CLIP_NAMES] or list(CLIP_NAMES)
+                clips = [c for c in rest if c in names] or list(names)
                 redo(folder, clips)
                 print(f"{folder.name}: {' '.join(clips)} to make again (generate)")
             elif word in ("q", "quit"):
@@ -1239,17 +1510,24 @@ def todo(args: argparse.Namespace) -> int:
     )
     for entry in entries:
         folder = args.work / entry.name
-        made = [c for c in CLIP_NAMES if clip_file(folder, c)]
+        made = [c for c in clip_names(args.section) if clip_file(folder, c)]
+        if args.section == "corals":
+            pictures = coral_photos(args, entry.name)
+            ready = all(pictures) or all(
+                (folder / n).exists() for n in ("reference.png", "reference_closed.png")
+            )
+        else:
+            ready = bool(
+                reference_photo(args.photos, entry.name)
+                or (folder / "reference.png").exists()
+            )
         if (folder / "accepted").exists():
             state = "accepted"
         elif (folder / "build" / entry.name / "species.json").exists():
             state = "staged"
         elif made:
             state = "clips " + ",".join(made)
-        elif (
-            reference_photo(args.photos, entry.name)
-            or (folder / "reference.png").exists()
-        ):
+        elif ready:
             state = "ready"
         else:
             state = "no photo"
@@ -1268,7 +1546,7 @@ def main(argv: list[str] | None = None) -> int:
         "--section",
         choices=SECTIONS,
         default="fish",
-        help="fish (default) or invertebrates",
+        help="fish (default), invertebrates or corals",
     )
     parser.add_argument(
         "--prompts", type=Path, help="default: the wording of the section"
@@ -1282,13 +1560,17 @@ def main(argv: list[str] | None = None) -> int:
     with_only(commands.add_parser("todo", help="the species to animate"))
     sub = commands.add_parser("prompt", help="print the prompt of a clip")
     sub.add_argument("id")
-    sub.add_argument("clip", choices=CLIP_NAMES)
+    sub.add_argument("clip", choices=ALL_CLIPS)
+    sub = commands.add_parser("still", help="print the prompt of a coral picture")
+    sub.add_argument("id")
+    sub.add_argument("kind", choices=("open", "closed"))
+    sub.add_argument("--background", choices=stills.BACKGROUNDS, default="magenta")
     sub = commands.add_parser("template", help="put the placeholders in a workflow")
     sub.add_argument("export", type=Path, help="workflow exported in the API format")
     sub.add_argument("--out", type=Path, help="default: clips/wan_workflow.json")
     sub = with_only(commands.add_parser("generate", help="make clips and stage"))
     sub.add_argument("--limit", type=int, help="at most this many species")
-    sub.add_argument("--clips", nargs="+", choices=CLIP_NAMES, default=list(CLIP_NAMES))
+    sub.add_argument("--clips", nargs="+", choices=ALL_CLIPS, help="default: all")
     sub.add_argument("--redo", action="store_true", help="make the clips again")
     sub.add_argument("--seed", type=int, help="fixed seed (default: random)")
     sub.add_argument("--comfy", default=DEFAULT_COMFY, help="ComfyUI address")
@@ -1324,12 +1606,18 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_argument("ids", nargs="*", help="none: every staged species not accepted")
     sub = commands.add_parser("redo", help="drop clips to make them again")
     sub.add_argument("id")
-    sub.add_argument("--clips", nargs="+", choices=CLIP_NAMES, default=list(CLIP_NAMES))
+    sub.add_argument("--clips", nargs="+", choices=ALL_CLIPS, help="default: all")
 
     args = parser.parse_args(argv)
     args.work = args.work or args.root / "clips"
     args.photos = args.photos or args.root / "photos"
     args.prompts = args.prompts or PROMPT_FILES[args.section]
+    if hasattr(args, "clips"):  # the clips of the section (swim... or day, close)
+        names = clip_names(args.section)
+        args.clips = args.clips or list(names)
+        wrong = [c for c in args.clips if c not in names]
+        if wrong:
+            parser.error(f"{', '.join(wrong)}: not a clip of {args.section}")
 
     if args.command == "todo":
         return todo(args)
@@ -1339,14 +1627,33 @@ def main(argv: list[str] | None = None) -> int:
         if (args.work / args.id / "reference.png").exists():
             background = reference_background(args.work / args.id)[0]
         spec = load_spec(args.prompts)
+        if args.clip not in spec["clips"]:
+            raise SystemExit(f"{args.clip}: not a clip of {args.section}")
+        species = (
+            coral_name(args.root, args.id)
+            if args.section == "corals"
+            else species_name(folder)
+        )
         print(
             clip_prompt(
                 spec,
                 args.clip,
-                species_name(folder),
+                species,
                 background,
                 entry_form(args.root, args.section, args.id),
                 args.id,
+            )
+        )
+        return 0
+    if args.command == "still":
+        spec = load_spec(args.prompts)
+        wording = (spec.get("stills") or {}).get(args.kind)
+        if wording is None:
+            raise SystemExit(f"{args.prompts}: no wording for a {args.kind} picture")
+        species = coral_name(args.root, args.id)
+        print(
+            wording.replace("[SPECIE]", species).replace(
+                "[BACKGROUND]", args.background
             )
         )
         return 0

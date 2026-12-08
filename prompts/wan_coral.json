@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "model": "wan2.1-vace-14b",
+  "fps": 16,
+  "size": [
+    832,
+    480
+  ],
+  "atlas_fps": 12,
+  "clips": {
+    "day": {
+      "frames": 49,
+      "last": "same",
+      "range": "0-48:1",
+      "prompt": "A [SPECIE] coral colony, macro studio shot, on a perfectly flat, uniform, bright [BACKGROUND] background, evenly lit from edge to edge. The base of the colony touches the bottom edge of the frame and never moves; the colony stays centered, at the same place and size. [MOTION] Slow calm motion, fixed camera, soft even studio lighting on the coral, natural colors, sharp focus."
+    },
+    "close": {
+      "frames": 49,
+      "last": "closed",
+      "range": "0-48:1",
+      "prompt": "A [SPECIE] coral colony, macro studio shot, on a perfectly flat, uniform, bright [BACKGROUND] background, evenly lit from edge to edge. The colony starts fully open, as in the first picture, and ends fully closed, as in the last picture, the way it does at night. The base of the colony touches the bottom edge of the frame and never moves; the colony stays at the same place. [MOTION] Slow smooth motion, fixed camera, soft even studio lighting on the coral, natural colors, sharp focus."
+    }
+  },
+  "stills": {
+    "open": "Realistic macro photograph of a [SPECIE] coral colony in full bloom, all its polyps fully open, side view, on a perfectly flat, uniform, bright [BACKGROUND] background without gradient or vignette (the colour only tells which colour the background is: never write it, nor any other text, on the image), neutral white studio lighting, no shadow, no [BACKGROUND] tint on the edges of the coral. The base of the colony is cut by the bottom edge of the picture, the colony is centered and fills about 70% of the picture height, highest resolution, clean image: no text, no watermark, no mark in the corners.",
+    "closed": "The same [SPECIE] coral colony as in the first picture, same camera, same framing, same place, same size, same flat [BACKGROUND] background and lighting, but closed as at night: every polyp and tentacle fully retracted, only the skeleton and the closed polyps visible. The base of the colony stays cut by the bottom edge of the picture. Clean image: no text, no watermark."
+  },
+  "species_motions": {
+    "goniopora_lobata": {
+      "day": "Its long fleshy polyps, each ending in a flower-like crown of tentacles, sway slowly back and forth together as if in a gentle current, and the tentacle crowns open and close very slightly.",
+      "close": "The long polyps slowly shorten and withdraw into the skeleton, the flower-like crowns folding shut, until only the skeleton surface with small closed bumps remains."
+    },
+    "sarcophyton_glaucum": {
+      "day": "The wide mushroom-shaped cap stays in place while its short polyps wave gently, and the edge of the cap ripples slightly as if in a gentle current.",
+      "close": "The polyps slowly retract into the leathery cap, which folds inward and shrinks into a smooth, closed mushroom on its stalk."
+    },
+    "xenia": {
+      "day": "Each soft stalk, topped with a feathery crown of tentacles, pulses slowly, the crowns opening and closing in a slow rhythm with a gentle sway.",
+      "close": "The feathery crowns close and the soft stalks shrink and droop, until the colony is a small, closed, contracted cluster."
+    },
+    "fimbriaphyllia_ancora": {
+      "day": "Its long fleshy tentacles, with their hammer-shaped tips, sway gently and ripple slowly as if in a gentle current; the tips stay clearly visible.",
+      "close": "The long tentacles slowly shrink and retract into the skeleton heads, the hammer-shaped tips folding in, until the polyps are almost fully retracted and the skeleton shows."
+    },
+    "catalaphyllia_jardinei": {
+      "day": "Its long, soft, wavy tentacles flow gently as if in a gentle current, and the fleshy disc billows slowly around the central mouth.",
+      "close": "The tentacles slowly contract and the fleshy disc folds inward, the whole polyp shrinking down onto its single skeleton until it is closed."
+    },
+    "heliofungia_actiniformis": {
+      "day": "The very long, fine tentacles covering the plate-shaped body flow and sway slowly in all directions as if in a gentle current.",
+      "close": "The long tentacles slowly shorten and withdraw over the plate-shaped body until it is closed and the tentacles are almost fully retracted."
+    },
+    "zoanthus": {
+      "day": "Each polyp, a short fleshy column topped by a disc ringed with short tentacles, sways very slightly, the discs wide open and the tentacles waving gently.",
+      "close": "The discs slowly close and the polyps contract, shrinking down into small closed buttons that sit close together."
+    }
+  },
+  "negative": "vignette, gradient background, dark corners, desaturated background, dull background, oversaturated coral, neon colors, color shift, blurry, motion blur, distorted shape, extra polyps, flicker, sudden jump, camera movement, zoom, fish, shrimp, water, bubbles, rock, sand, shadow, text, watermark"
+}

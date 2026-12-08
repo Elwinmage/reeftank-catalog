@@ -1,0 +1,31 @@
+{
+  "names": {
+    "en": "Long tentacle plate coral",
+    "fr": "Corail champignon à longs tentacules",
+    "de": "Langtentakel-Pilzkoralle",
+    "es": "Coral plato de tentáculos largos",
+    "it": "Corallo fungo a tentacoli lunghi",
+    "nl": "Langtentakel-paddenstoelkoraal",
+    "pl": "Koral talerzowy długomacki",
+    "pt": "Coral-prato de tentáculos longos"
+  },
+  "scientific": "Heliofungia actiniformis",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    10,
+    25
+  ],
+  "palette": [
+    {
+      "fluo": false
+    },
+    {
+      "fluo": true
+    },
+    {
+      "fluo": false
+    }
+  ]
+}

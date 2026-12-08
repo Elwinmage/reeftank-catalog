@@ -1,0 +1,31 @@
+{
+  "names": {
+    "en": "Elegance coral",
+    "fr": "Corail élégance",
+    "de": "Eleganzkoralle",
+    "es": "Coral elegancia",
+    "it": "Corallo eleganza",
+    "nl": "Elegantiekoraal",
+    "pl": "Koral elegancki",
+    "pt": "Coral-elegância"
+  },
+  "scientific": "Catalaphyllia jardinei",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    15,
+    30
+  ],
+  "palette": [
+    {
+      "fluo": false
+    },
+    {
+      "fluo": true
+    },
+    {
+      "fluo": false
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "names": {
+    "en": "Pulsing xenia",
+    "fr": "Xénia pulsante",
+    "de": "Pumpende Xenia",
+    "es": "Xenia pulsante",
+    "it": "Xenia pulsante",
+    "nl": "Pompende xenia",
+    "pl": "Ksenia pulsująca",
+    "pt": "Xénia pulsante"
+  },
+  "scientific": "Xenia sp.",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    10,
+    30
+  ],
+  "palette": [
+    {
+      "fluo": false
+    },
+    {
+      "fluo": false
+    },
+    {
+      "fluo": false
+    }
+  ]
+}

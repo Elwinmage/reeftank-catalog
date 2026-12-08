@@ -1,0 +1,31 @@
+{
+  "names": {
+    "en": "Hammer coral",
+    "fr": "Euphyllie marteau",
+    "de": "Hammerkoralle",
+    "es": "Coral martillo",
+    "it": "Corallo martello",
+    "nl": "Hamerkoraal",
+    "pl": "Koral młotek",
+    "pt": "Coral-martelo"
+  },
+  "scientific": "Fimbriaphyllia ancora",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    10,
+    30
+  ],
+  "palette": [
+    {
+      "fluo": false
+    },
+    {
+      "fluo": true
+    },
+    {
+      "fluo": false
+    }
+  ]
+}
