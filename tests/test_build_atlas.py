@@ -153,6 +153,17 @@ def test_detect_key() -> None:
     assert build_atlas.detect_key(noisy) is None
 
 
+def test_detect_key_faint_vignette() -> None:
+    """A generated background is not perfectly flat (spread ~15)."""
+    rng = np.random.default_rng(1)
+    base = np.array(MAGENTA, dtype=float)
+    pixels = base + rng.uniform(-30, 30, (40, 40, 3))
+    frame = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8)).convert("RGBA")
+    key = build_atlas.detect_key(frame)
+    assert key is not None
+    assert max(abs(a - b) for a, b in zip(key, MAGENTA)) < 8
+
+
 def test_parse_key() -> None:
     assert build_atlas.parse_key("auto") == "auto"
     assert build_atlas.parse_key("none") is None

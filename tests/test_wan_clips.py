@@ -193,6 +193,7 @@ class FakeComfy:
         self.fail: str | None = None
         self.key = MAGENTA  # background of the clips made
         self.clip: bytes | None = None  # a clip answered whatever is asked
+        self.freed = 0  # times the memory of the card was asked free
 
     def __call__(
         self, url: str, data: bytes | None = None, headers: dict | None = None
@@ -201,6 +202,13 @@ class FakeComfy:
             name = data.split(b'filename="')[1].split(b'"')[0].decode()  # type: ignore[union-attr]
             self.uploads.append(name)
             return json.dumps({"name": name, "subfolder": "in"}).encode()
+        if url.endswith("/free"):
+            assert json.loads(data or b"{}") == {
+                "unload_models": True,
+                "free_memory": True,
+            }
+            self.freed += 1
+            return b""
         if url.endswith("/prompt"):
             self.queued.append(json.loads(data or b"{}")["prompt"])
             return json.dumps({"prompt_id": f"p{len(self.queued)}"}).encode()

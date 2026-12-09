@@ -1,0 +1,65 @@
+{
+  "kind": "coral",
+  "frame": [
+    256,
+    160
+  ],
+  "columns": 8,
+  "clips": {
+    "day": {
+      "from": 0,
+      "to": 48,
+      "fps": 12,
+      "loop": true,
+      "pingpong": true
+    },
+    "close": {
+      "from": 49,
+      "to": 97,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "atlas": {
+    "shade": "fimbriaphyllia_ancora.shade.webp",
+    "mask": "fimbriaphyllia_ancora.mask.png"
+  },
+  "thumbnail": "thumb.webp",
+  "names": {
+    "en": "Hammer coral",
+    "fr": "Euphyllie marteau",
+    "de": "Hammerkoralle",
+    "es": "Coral martillo",
+    "it": "Corallo martello",
+    "nl": "Hamerkoraal",
+    "pl": "Koral młotek",
+    "pt": "Coral-martelo"
+  },
+  "scientific": "Fimbriaphyllia ancora",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    10,
+    30
+  ],
+  "palette": [
+    {
+      "fluo": false,
+      "default": "#d8b680"
+    },
+    {
+      "fluo": true,
+      "default": "#d8b680"
+    },
+    {
+      "fluo": false,
+      "default": "#d8b680"
+    }
+  ],
+  "source": {
+    "type": "ai-generated",
+    "model": "wan2.1-vace-14b",
+    "date": "2026-12-09"
+  }
+}

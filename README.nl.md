@@ -140,11 +140,18 @@ Een soort zonder video's krijgt een eenvoudiger atlas, gemaakt van één foto (*
 | <img src="docs/thumbs/fish/monodactylus_argenteus.webp" width="140" alt=""> | <sub>Zilveren maanvis<br><code>monodactylus&#95;<wbr>argenteus</code></sub> | <sub>*Monodactylus argenteus*</sub> | <sub>Brakwater, Zeewater</sub> | <sub>15–25 cm</sub> | <sub>Scholenvis · verstopt zich 's nachts</sub> | ✔ |
 | <img src="docs/thumbs/fish/xiphophorus_hellerii.webp" width="140" alt=""> | <sub>Zwaarddrager<br><code>xiphophorus&#95;<wbr>hellerii</code></sub> | <sub>*Xiphophorus hellerii*</sub> | <sub>Zoetwater</sub> | <sub>6–12 cm</sub> | <sub>Scholenvis · verstopt zich 's nachts</sub> | ✔ |
 
-## Koralen (1)
+## Koralen (8)
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Naam</sub> | <sub>Wetenschappelijke naam</sub> | <sub>Water</sub> | <sub>Grootte</sub> |
 |---|---|---|---|---|
+| <img src="corals/goniopora_lobata/thumb.webp" width="140" alt=""> | <sub>Bloempotkoraal<br><code>goniopora&#95;<wbr>lobata</code></sub> | <sub>*Goniopora lobata*</sub> | <sub>Zeewater</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/catalaphyllia_jardinei/thumb.webp" width="140" alt=""> | <sub>Elegantiekoraal<br><code>catalaphyllia&#95;<wbr>jardinei</code></sub> | <sub>*Catalaphyllia jardinei*</sub> | <sub>Zeewater</sub> | <sub>15–30 cm</sub> |
 | <img src="corals/euphyllia_glabrescens/thumb.webp" width="140" alt=""> | <sub>Fakkelkoraal<br><code>euphyllia&#95;<wbr>glabrescens</code></sub> | <sub>*Euphyllia glabrescens*</sub> | <sub>Zeewater</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/fimbriaphyllia_ancora/thumb.webp" width="140" alt=""> | <sub>Hamerkoraal<br><code>fimbriaphyllia&#95;<wbr>ancora</code></sub> | <sub>*Fimbriaphyllia ancora*</sub> | <sub>Zeewater</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/heliofungia_actiniformis/thumb.webp" width="140" alt=""> | <sub>Langtentakel-paddenstoelkoraal<br><code>heliofungia&#95;<wbr>actiniformis</code></sub> | <sub>*Heliofungia actiniformis*</sub> | <sub>Zeewater</sub> | <sub>10–25 cm</sub> |
+| <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Paddenstoelleerkoraal<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Zeewater</sub> | <sub>15–50 cm</sub> |
+| <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Pompende xenia<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Zeewater</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoanthus<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Zeewater</sub> | <sub>5–20 cm</sub> |
 
 ## Planten (29)
 

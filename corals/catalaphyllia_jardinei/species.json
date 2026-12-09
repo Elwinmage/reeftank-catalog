@@ -1,0 +1,65 @@
+{
+  "kind": "coral",
+  "frame": [
+    256,
+    180
+  ],
+  "columns": 9,
+  "clips": {
+    "day": {
+      "from": 0,
+      "to": 48,
+      "fps": 12,
+      "loop": true,
+      "pingpong": true
+    },
+    "close": {
+      "from": 49,
+      "to": 97,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "atlas": {
+    "shade": "catalaphyllia_jardinei.shade.webp",
+    "mask": "catalaphyllia_jardinei.mask.png"
+  },
+  "thumbnail": "thumb.webp",
+  "names": {
+    "en": "Elegance coral",
+    "fr": "Corail élégance",
+    "de": "Eleganzkoralle",
+    "es": "Coral elegancia",
+    "it": "Corallo eleganza",
+    "nl": "Elegantiekoraal",
+    "pl": "Koral elegancki",
+    "pt": "Coral-elegância"
+  },
+  "scientific": "Catalaphyllia jardinei",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    15,
+    30
+  ],
+  "palette": [
+    {
+      "fluo": false,
+      "default": "#b0ae83"
+    },
+    {
+      "fluo": true,
+      "default": "#b0ae83"
+    },
+    {
+      "fluo": false,
+      "default": "#bf9ca9"
+    }
+  ],
+  "source": {
+    "type": "ai-generated",
+    "model": "wan2.1-vace-14b",
+    "date": "2026-12-09"
+  }
+}

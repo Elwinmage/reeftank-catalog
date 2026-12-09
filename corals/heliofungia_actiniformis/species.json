@@ -1,0 +1,65 @@
+{
+  "kind": "coral",
+  "frame": [
+    256,
+    180
+  ],
+  "columns": 9,
+  "clips": {
+    "day": {
+      "from": 0,
+      "to": 48,
+      "fps": 12,
+      "loop": true,
+      "pingpong": true
+    },
+    "close": {
+      "from": 49,
+      "to": 97,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "atlas": {
+    "shade": "heliofungia_actiniformis.shade.webp",
+    "mask": "heliofungia_actiniformis.mask.png"
+  },
+  "thumbnail": "thumb.webp",
+  "names": {
+    "en": "Long tentacle plate coral",
+    "fr": "Corail champignon à longs tentacules",
+    "de": "Langtentakel-Pilzkoralle",
+    "es": "Coral plato de tentáculos largos",
+    "it": "Corallo fungo a tentacoli lunghi",
+    "nl": "Langtentakel-paddenstoelkoraal",
+    "pl": "Koral talerzowy długomacki",
+    "pt": "Coral-prato de tentáculos longos"
+  },
+  "scientific": "Heliofungia actiniformis",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    10,
+    25
+  ],
+  "palette": [
+    {
+      "fluo": false,
+      "default": "#736e46"
+    },
+    {
+      "fluo": true,
+      "default": "#736e46"
+    },
+    {
+      "fluo": false,
+      "default": "#736e46"
+    }
+  ],
+  "source": {
+    "type": "ai-generated",
+    "model": "wan2.1-vace-14b",
+    "date": "2026-12-09"
+  }
+}

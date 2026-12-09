@@ -1,0 +1,65 @@
+{
+  "kind": "coral",
+  "frame": [
+    256,
+    152
+  ],
+  "columns": 8,
+  "clips": {
+    "day": {
+      "from": 0,
+      "to": 48,
+      "fps": 12,
+      "loop": true,
+      "pingpong": true
+    },
+    "close": {
+      "from": 49,
+      "to": 97,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "atlas": {
+    "shade": "xenia.shade.webp",
+    "mask": "xenia.mask.png"
+  },
+  "thumbnail": "thumb.webp",
+  "names": {
+    "en": "Pulsing xenia",
+    "fr": "Xénia pulsante",
+    "de": "Pumpende Xenia",
+    "es": "Xenia pulsante",
+    "it": "Xenia pulsante",
+    "nl": "Pompende xenia",
+    "pl": "Ksenia pulsująca",
+    "pt": "Xénia pulsante"
+  },
+  "scientific": "Xenia sp.",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    10,
+    30
+  ],
+  "palette": [
+    {
+      "fluo": false,
+      "default": "#d7bdb1"
+    },
+    {
+      "fluo": false,
+      "default": "#d7bdb1"
+    },
+    {
+      "fluo": false,
+      "default": "#d7bdb1"
+    }
+  ],
+  "source": {
+    "type": "ai-generated",
+    "model": "wan2.1-vace-14b",
+    "date": "2026-12-09"
+  }
+}

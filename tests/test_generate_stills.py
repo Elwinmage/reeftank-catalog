@@ -151,6 +151,19 @@ def test_generate(monkeypatch: pytest.MonkeyPatch) -> None:
     assert url.endswith("/gemini-x:generateContent") and key == "k"
     assert body["generationConfig"]["imageConfig"] == {"aspectRatio": "3:2"}
     assert body["contents"][0]["parts"][0]["text"] == "a fish"
+    assert len(body["contents"][0]["parts"]) == 1  # no picture sent
+    # a picture sent with the prompt (to retouch it)
+    assert gen.generate("retouch", "m", "k", "16:9", image=b"png") == b"picture"
+    body = sent[-1][2]
+    assert body["generationConfig"]["imageConfig"] == {"aspectRatio": "16:9"}
+    parts = body["contents"][0]["parts"]
+    assert parts[0] == {"text": "retouch"}
+    assert parts[1] == {
+        "inlineData": {
+            "mimeType": "image/png",
+            "data": base64.b64encode(b"png").decode(),
+        }
+    }
     for payload, message in (
         ({"candidates": [{"content": {"parts": [{"text": "words"}]}}]}, "no picture"),
         ({"promptFeedback": {"blockReason": "SAFETY"}}, "blocked: SAFETY"),

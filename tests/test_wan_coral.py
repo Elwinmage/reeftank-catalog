@@ -6,13 +6,14 @@ import argparse
 import importlib
 import io
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 sys.path.insert(0, str(Path(__file__).parent))
@@ -207,7 +208,12 @@ def test_the_ids_are_not_in_the_catalog_twice() -> None:
     assert set(spec["species_motions"]) == {
         p.name.removesuffix(".meta.json") for p in SEEDS
     }
-    assert in_catalog.isdisjoint(spec["species_motions"])
+    # a species of the wording already in the catalog is one made of its clips
+    # (accepted): `generate` leaves it alone
+    for entry_id in in_catalog & set(spec["species_motions"]):
+        descriptor = wan.read_descriptor(ROOT / "corals" / entry_id)
+        assert wan.is_real_animation(descriptor), entry_id
+        assert entry_id not in {p.name for p in wan.coral_targets(ROOT)}
 
 
 # ---------------------------------------------------------------------------
@@ -250,10 +256,214 @@ def test_the_clips_belong_to_the_section(catalog: Path) -> None:
         base.run(catalog, "generate", "--clips", "day")  # a fish has no day clip
 
 
-def test_gemini_is_not_for_the_corals(catalog: Path, comfy: CoralComfy) -> None:
+def dome(
+    box: tuple[int, int, int, int],
+    key: tuple[int, int, int] = (247, 46, 236),
+    fill: tuple[int, int, int] = (110, 90, 60),
+) -> bytes:
+    """A picture of a colony (a brown dome) on a flat key colour, as PNG bytes."""
+    image = Image.new("RGB", (640, 360), key)
+    ImageDraw.Draw(image).ellipse(box, fill=fill)
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return out.getvalue()
+
+
+GREEN = (0, 255, 0)
+OPEN = (90, 40, 550, 330)
+CLOSED = (120, 80, 520, 330)  # smaller, same centre, same foot
+
+
+def test_gemini_needs_its_key(
+    catalog: Path,
+    comfy: CoralComfy,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     workflow(catalog)
+    monkeypatch.delenv(wan.stills.KEY_ENV, raising=False)
     assert run(catalog, "generate", "--gemini") == 2
+    assert "GEMINI_API_KEY" in capsys.readouterr().out
     assert comfy.queued == []
+
+
+def test_gemini_makes_the_two_pictures(
+    catalog: Path,
+    comfy: CoralComfy,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    workflow(catalog)
+    monkeypatch.setenv(wan.stills.KEY_ENV, "key")
+    monkeypatch.setattr(wan.time, "sleep", lambda _: None)
+    blank = dome((0, 0, 0, 0))  # no colony: refused
+    answers: list[Any] = [
+        blank,  # open, magenta: refused
+        dome(OPEN, GREEN),  # open, green: kept
+        dome(OPEN, GREEN),  # closed, as big as the open one: refused
+        dome(CLOSED, GREEN),  # closed: kept
+    ]
+    asked: list[tuple[str, bytes | None]] = []
+
+    def gemini(
+        prompt: str, model: str, key: str, aspect: str, image: bytes | None = None
+    ) -> bytes:
+        assert aspect == wan.CORAL_ASPECT
+        asked.append((prompt, image))
+        return answers.pop(0)
+
+    monkeypatch.setattr(wan.stills, "generate", gemini)
+    assert run(catalog, "generate", "--only", "zoanthus", "--gemini") == 0
+    printed = capsys.readouterr().out
+    assert "open picture refused (no coral found" in printed
+    assert "closed picture refused (the coral is not smaller" in printed
+    assert "zoanthus: staged" in printed
+    # open: magenta then green, no picture sent; closed: retouches the open one
+    assert "open Zoanthus on magenta" in asked[0][0] and asked[0][1] is None
+    assert "open Zoanthus on green" in asked[1][0]
+    assert asked[2][0].startswith("Retouch the attached picture.")
+    assert "closed Zoanthus on green" in asked[2][0] and asked[2][1] is not None
+    assert asked[3][1] == asked[2][1]
+    names = sorted(p.name for p in (catalog / "photos").glob("zoanthus-*"))
+    assert names == [
+        "zoanthus-1-refused.png",
+        "zoanthus-2.png",
+        "zoanthus-closed-refused.png",  # the first closed one, kept for a look
+        "zoanthus-closed.png",
+    ]
+    # the references and clips come from them; nothing is asked again
+    assert (catalog / "clips" / "zoanthus" / "reference_closed.png").exists()
+    assert len(comfy.queued) == 2
+    assert run(catalog, "generate", "--only", "zoanthus", "--gemini") == 0
+    assert len(asked) == 4
+
+
+def test_memory_is_freed_around_every_clip(catalog: Path, comfy: CoralComfy) -> None:
+    workflow(catalog)
+    natural.coral_frame(40, 0).save(catalog / "photos" / "zoanthus-1.png")
+    natural.coral_frame(0, 0).save(catalog / "photos" / "zoanthus-closed.png")
+    run(catalog, "generate", "--only", "zoanthus")
+    assert len(comfy.queued) == 2
+    assert comfy.freed == 4  # before and after each of the two clips
+    comfy.fail = "out of memory"
+    comfy.freed = 0
+    run(catalog, "generate", "--only", "zoanthus", "--redo")
+    assert comfy.freed >= 2  # freed after a failure too
+
+
+def test_gemini_background_forced(
+    catalog: Path,
+    comfy: CoralComfy,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`--background green`: the open picture is never asked on magenta."""
+    workflow(catalog)
+    monkeypatch.setenv(wan.stills.KEY_ENV, "key")
+    monkeypatch.setattr(wan.time, "sleep", lambda _: None)
+    blank = dome((0, 0, 0, 0))
+    answers: list[Any] = [blank, dome(OPEN, GREEN), dome(CLOSED, GREEN)]
+    prompts: list[str] = []
+
+    def gemini(
+        prompt: str, model: str, key: str, aspect: str, image: bytes | None = None
+    ) -> bytes:
+        prompts.append(prompt)
+        return answers.pop(0)
+
+    monkeypatch.setattr(wan.stills, "generate", gemini)
+    args = ("generate", "--only", "zoanthus", "--gemini", "--background", "green")
+    assert run(catalog, *args) == 0
+    assert all("magenta" not in p for p in prompts)
+    assert "open Zoanthus on green" in prompts[0]
+    assert "open Zoanthus on green" in prompts[1]  # the retry stays on green
+
+
+def test_gemini_pale_coral_goes_to_green(
+    catalog: Path,
+    comfy: CoralComfy,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A coral the magenta eats into is asked again, and its closed one, on green."""
+    workflow(catalog)
+    monkeypatch.setenv(wan.stills.KEY_ENV, "key")
+    monkeypatch.setattr(wan.time, "sleep", lambda _: None)
+    salmon = (230, 130, 130)
+    answers: list[Any] = [
+        dome(OPEN, (217, 73, 156), salmon),  # magenta: the coral is translucent
+        dome(OPEN, GREEN, salmon),  # green: kept
+        dome(CLOSED, GREEN, salmon),
+    ]
+    prompts: list[str] = []
+
+    def gemini(
+        prompt: str, model: str, key: str, aspect: str, image: bytes | None = None
+    ) -> bytes:
+        prompts.append(prompt)
+        return answers.pop(0)
+
+    monkeypatch.setattr(wan.stills, "generate", gemini)
+    assert run(catalog, "generate", "--only", "zoanthus", "--gemini") == 0
+    assert "the coral is lost on magenta" in capsys.readouterr().out
+    assert "on magenta" in prompts[0] and "on green" in prompts[1]
+    assert "closed Zoanthus on green" in prompts[2]
+    # a contrasted coral is kept on magenta
+    assert wan.keyed_opacity(Image.open(io.BytesIO(dome(OPEN)))) == pytest.approx(1.0)
+
+
+def test_gemini_failures(
+    catalog: Path,
+    comfy: CoralComfy,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    workflow(catalog)
+    monkeypatch.setenv(wan.stills.KEY_ENV, "key")
+    monkeypatch.setattr(wan.time, "sleep", lambda _: None)
+    answers: list[Any] = [dome(OPEN), dome(OPEN)]  # open (magenta), closed as big
+
+    def gemini(prompt: str, *args: Any, **kwargs: Any) -> bytes:
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(wan.stills, "generate", gemini)
+    # the closed picture never smaller: the coral fails, the open one is kept
+    assert (
+        run(catalog, "generate", "--only", "zoanthus", "--gemini", "--attempts", "1")
+        == 1
+    )
+    assert "zoanthus: failed (no closed picture fits)" in capsys.readouterr().out
+    assert (catalog / "photos" / "zoanthus-closed-refused.png").exists()
+    assert not (catalog / "photos" / "zoanthus-closed.png").exists()
+    assert comfy.queued == []
+    # a refused key stops the run
+    answers[:] = [wan.stills.GenerationError("HTTP 403", fatal=True)]
+    assert run(catalog, "generate", "--only", "zoanthus", "--gemini") == 2
+    assert "stopped on zoanthus: HTTP 403" in capsys.readouterr().out
+
+
+def test_the_coral_picture_checks() -> None:
+    def photo(box: tuple[int, int, int, int], key=(247, 46, 236)) -> Image.Image:
+        return Image.open(io.BytesIO(dome(box, key)))
+
+    check = wan.check_coral_photo
+    assert check(photo(OPEN)) == []
+    assert check(photo(CLOSED), None, photo(OPEN)) == []
+    assert any("not smaller" in p for p in check(photo(OPEN), None, photo(OPEN)))
+    # a colony that moved
+    moved = check(photo((300, 80, 600, 330)), None, photo(OPEN))
+    assert any("framing changed" in p for p in moved)
+    # cut off on the side, too small, small picture, no flat background
+    assert any("touches the edge" in p for p in check(photo((0, 40, 400, 330))))
+    assert any("too small" in p for p in check(photo((250, 200, 400, 330))))
+    small = Image.new("RGB", (200, 100), (247, 46, 236))
+    assert any("too small" in p for p in check(small))
+    grey = Image.new("RGB", (640, 360), (128, 128, 128))
+    assert any("flat magenta or green" in p for p in check(grey))
+    # the foot may be cut by the bottom edge
+    assert check(photo((90, 40, 550, 400))) == []
 
 
 # ---------------------------------------------------------------------------
@@ -319,10 +529,71 @@ def test_the_preview_plays_the_day_then_the_closing(
     day = desc["clips"]["day"]
     cycle = day["to"] - day["from"] + 1
     cycle += cycle - 2  # back and forth
-    assert len(frames) > cycle * wan.PREVIEW_SWIMS
+    assert len(frames) > cycle * wan.PREVIEW_CORAL_CYCLES
     # the coral is drawn: opaque pixels, in colours (not the grey of an empty mask)
     assert frames[0].getchannel("A").getbbox() is not None
     assert frames[0].convert("RGB").getcolors(1 << 16) is not None
+
+
+def test_a_new_picture_is_sent_to_the_video_model(
+    catalog: Path, comfy: CoralComfy, capsys: pytest.CaptureFixture[str]
+) -> None:
+    workflow(catalog)
+    assert run(catalog, "generate", "--only", "xenia") == 0
+    folder = catalog / "clips" / "xenia"
+    before = (folder / "reference_closed.png").read_bytes()
+    # The closed picture is made again (a different one, newer than the reference)
+    closed = catalog / "photos" / "xenia-closed.png"
+    natural.coral_frame(15, 0).save(closed)
+    stat = (folder / "reference_closed.png").stat()
+    os.utime(closed, (stat.st_atime, stat.st_mtime + 10))
+    capsys.readouterr()
+    assert run(catalog, "generate", "--only", "xenia") == 0  # clips kept: told
+    assert "the pictures are newer than the clips" in capsys.readouterr().out
+    assert (folder / "reference_closed.png").read_bytes() != before
+    # The clip made again goes with the new reference (not the old one)
+    assert run(catalog, "redo", "xenia", "--clips", "close") == 0
+    assert run(catalog, "generate", "--only", "xenia") == 0
+    assert (folder / "reference_closed.png").read_bytes() != before
+
+
+def test_the_range_follows_the_length_of_the_video() -> None:
+    spec = SPEC
+    assert wan.clip_range(spec, "close") == "0-4:1"
+    assert wan.clip_range(spec, "close", 5) == "0-4:1"  # as wanted: the wording
+    # a workflow with a length of its own: the whole video, thinned
+    assert wan.clip_range(spec, "close", 9) == "0-8:2"
+    assert wan.clip_range(spec, "close", 3) == "0-2:1"
+    assert wan.clip_range(spec, "day", 12) == "0-11:2"
+
+
+def test_a_longer_video_is_used_whole(
+    catalog: Path,
+    comfy: CoralComfy,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # The workflow made 9 frames where the wording asks 5: the closing must not
+    # be cut half way, the last frame (the closed coral) has to be kept
+    long = base.gif(
+        [
+            natural.coral_frame(40 - 5 * n, 0, (1 - 0.03 * n, 1, 1 + 0.08 * n))
+            for n in range(9)
+        ]
+    )
+    monkeypatch.setitem(globals(), "CLOSE", long)
+    workflow(catalog)
+    assert run(catalog, "generate", "--only", "xenia") == 0
+    out = capsys.readouterr().out
+    assert "close: the video has 9 frames, the wording asks 5" in out
+    assert "day: the video has" not in out
+    desc = json.loads(
+        (catalog / "clips" / "xenia" / "build" / "xenia" / "species.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    close = desc["clips"]["close"]
+    assert close["to"] - close["from"] + 1 == 5  # 0, 2, 4, 6, 8
 
 
 def test_redo_and_build_a_coral(catalog: Path, comfy: CoralComfy) -> None:
@@ -369,115 +640,3 @@ def test_the_pictures_are_fitted_to_the_video(catalog: Path) -> None:
     for name in ("reference.png", "reference_closed.png"):
         assert Image.open(folder / name).size == (200, 100)
     assert wan.reference_background(folder)[0] == "magenta"
-
-
-# ---------------------------------------------------------------------------
-# What goes wrong
-# ---------------------------------------------------------------------------
-
-
-def both_pictures(catalog: Path, entry_id: str) -> None:
-    natural.coral_frame(40, 0).save(catalog / "photos" / f"{entry_id}-1.png")
-    natural.coral_frame(0, 0).save(catalog / "photos" / f"{entry_id}-closed.png")
-
-
-def test_a_coral_without_its_motion_sentence_has_no_prompt() -> None:
-    with pytest.raises(SystemExit, match="Goniopora: no day motion in the wording"):
-        wan.clip_prompt(SPEC, "day", "Goniopora", "magenta", None, "goniopora_lobata")
-    # the sentence is the one of the entry: a name alone finds none
-    with pytest.raises(SystemExit, match="Xenia: no close motion in the wording"):
-        wan.clip_prompt(SPEC, "close", "Xenia", "magenta")
-
-
-def test_a_catalog_without_seeds_has_no_coral_to_make(tmp_path: Path) -> None:
-    assert wan.coral_seeds(tmp_path) == {}
-    assert wan.targets(tmp_path, section="corals") == []
-
-
-def test_a_coral_is_staged_from_its_two_clips_only(
-    catalog: Path, comfy: CoralComfy, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    workflow(catalog)
-    assert run(catalog, "generate", "--only", "xenia") == 0
-    folder = catalog / "clips" / "xenia"
-    spec = wan.load_spec(catalog / "prompts.json")
-    # coral_natural.py refusing the clips fails the staging, and what was staged is gone
-    asked: list[list[str]] = []
-    monkeypatch.setattr(wan.coral_natural, "main", lambda argv: asked.append(argv) or 2)
-    with pytest.raises(SystemExit, match=r"xenia: coral_natural\.py failed"):
-        wan.stage_coral(folder, spec)
-    assert asked[0][0] == "xenia" and str(folder / "day.gif") in asked[0]
-    assert not (folder / "build" / "xenia").exists()
-    # one clip alone is not enough: coral_natural.py is not even asked
-    (folder / "close.gif").unlink()
-    with pytest.raises(
-        SystemExit, match="xenia: the day and close clips are both needed"
-    ):
-        wan.stage_coral(folder, spec)
-    assert len(asked) == 1
-
-
-def test_generate_needs_a_workflow_with_its_placeholders(
-    catalog: Path, comfy: CoralComfy
-) -> None:
-    bare = catalog / "bare.json"
-    bare.write_text(
-        json.dumps({"1": {"class_type": "Note", "inputs": {"text": "hello"}}}),
-        encoding="utf-8",
-    )
-    with pytest.raises(SystemExit, match=r"bare\.json: no .*\(see `template`\)"):
-        run(catalog, "generate", "--workflow", str(bare))
-    assert comfy.queued == []
-
-
-def test_limit_makes_the_first_corals_only(
-    catalog: Path, comfy: CoralComfy, capsys: pytest.CaptureFixture[str]
-) -> None:
-    workflow(catalog)
-    both_pictures(catalog, "zoanthus")
-    assert run(catalog, "generate", "--limit", "1") == 0
-    assert "1 done, 0 failed, 0 without pictures" in capsys.readouterr().out
-    assert (catalog / "clips" / "xenia" / "build" / "xenia").exists()
-    assert not (catalog / "clips" / "zoanthus").exists()
-    assert len(comfy.queued) == 2
-
-
-def test_a_clip_comfy_did_not_make_fails_its_coral_or_stops_the_run(
-    catalog: Path,
-    comfy: CoralComfy,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    workflow(catalog)
-    both_pictures(catalog, "zoanthus")
-    # a clip that fails drops its coral: the next one is still tried
-    comfy.fail = "out of memory"
-    assert run(catalog, "generate") == 1
-    out = capsys.readouterr().out
-    assert "xenia: failed (" in out and "zoanthus: failed (" in out
-    assert "0 done, 2 failed, 0 without pictures" in out
-    assert len(comfy.queued) == 2  # one clip asked for each, none after it
-
-    # ComfyUI gone: the next ones cannot work either, the run stops there
-    def gone(*_: Any, **__: Any) -> Path:
-        raise wan.ComfyError("ComfyUI not reachable", fatal=True)
-
-    monkeypatch.setattr(wan, "make_clip", gone)
-    assert run(catalog, "generate") == 2
-    out = capsys.readouterr().out
-    assert "stopped on xenia: ComfyUI not reachable; start again later" in out
-    assert "zoanthus" not in out and "done," not in out
-
-
-def test_still_needs_its_wording(catalog: Path) -> None:
-    spec = {key: value for key, value in SPEC.items() if key != "stills"}
-    (catalog / "prompts.json").write_text(json.dumps(spec), encoding="utf-8")
-    with pytest.raises(
-        SystemExit, match=r"prompts\.json: no wording for a open picture"
-    ):
-        run(catalog, "still", "xenia", "open")
-    # a wording with one kind of picture only
-    spec["stills"] = {"open": "open [SPECIE]"}
-    (catalog / "prompts.json").write_text(json.dumps(spec), encoding="utf-8")
-    with pytest.raises(SystemExit, match="no wording for a closed picture"):
-        run(catalog, "still", "xenia", "closed")

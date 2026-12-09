@@ -113,13 +113,26 @@ def post(url: str, key: str, body: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
-def generate(prompt: str, model: str, key: str, aspect: str = FISH_ASPECT) -> bytes:
-    """The picture Gemini makes of a prompt (`aspect`: its ratio, 3:2 by default)."""
+def generate(
+    prompt: str,
+    model: str,
+    key: str,
+    aspect: str = FISH_ASPECT,
+    image: bytes | None = None,
+) -> bytes:
+    """The picture Gemini makes of a prompt (`aspect`: its ratio, 3:2 by default).
+
+    `image` (PNG bytes) is sent with the prompt, for a prompt that retouches it.
+    """
+    parts: list[dict[str, Any]] = [{"text": prompt}]
+    if image is not None:
+        data = base64.b64encode(image).decode("ascii")
+        parts.append({"inlineData": {"mimeType": "image/png", "data": data}})
     payload = post(
         GEMINI_URL.format(model=model),
         key,
         {
-            "contents": [{"parts": [{"text": prompt}]}],
+            "contents": [{"parts": parts}],
             "generationConfig": {
                 "responseModalities": ["TEXT", "IMAGE"],
                 "imageConfig": {"aspectRatio": aspect},

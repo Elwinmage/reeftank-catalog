@@ -140,11 +140,18 @@ Una specie senza video ha un atlante più semplice ricavato da una sola foto (*L
 | <img src="docs/thumbs/fish/hyphessobrycon_eques.webp" width="140" alt=""> | <sub>Tetra serpae<br><code>hyphessobrycon&#95;<wbr>eques</code></sub> | <sub>*Hyphessobrycon eques*</sub> | <sub>Acqua dolce</sub> | <sub>3–4.5 cm</sub> | <sub>In banco · si nasconde di notte</sub> | ✔ |
 | <img src="docs/thumbs/fish/hemigrammus_bleheri.webp" width="140" alt=""> | <sub>Tetra testa rossa<br><code>hemigrammus&#95;<wbr>bleheri</code></sub> | <sub>*Hemigrammus bleheri*</sub> | <sub>Acqua dolce</sub> | <sub>4–5 cm</sub> | <sub>In banco · si nasconde di notte</sub> | ✔ |
 
-## Coralli (1)
+## Coralli (8)
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome scientifico</sub> | <sub>Acqua</sub> | <sub>Taglia</sub> |
 |---|---|---|---|---|
+| <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Corallo cuoio fungo<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Marino</sub> | <sub>15–50 cm</sub> |
+| <img src="corals/catalaphyllia_jardinei/thumb.webp" width="140" alt=""> | <sub>Corallo eleganza<br><code>catalaphyllia&#95;<wbr>jardinei</code></sub> | <sub>*Catalaphyllia jardinei*</sub> | <sub>Marino</sub> | <sub>15–30 cm</sub> |
+| <img src="corals/heliofungia_actiniformis/thumb.webp" width="140" alt=""> | <sub>Corallo fungo a tentacoli lunghi<br><code>heliofungia&#95;<wbr>actiniformis</code></sub> | <sub>*Heliofungia actiniformis*</sub> | <sub>Marino</sub> | <sub>10–25 cm</sub> |
+| <img src="corals/fimbriaphyllia_ancora/thumb.webp" width="140" alt=""> | <sub>Corallo martello<br><code>fimbriaphyllia&#95;<wbr>ancora</code></sub> | <sub>*Fimbriaphyllia ancora*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
 | <img src="corals/euphyllia_glabrescens/thumb.webp" width="140" alt=""> | <sub>Corallo torcia<br><code>euphyllia&#95;<wbr>glabrescens</code></sub> | <sub>*Euphyllia glabrescens*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/goniopora_lobata/thumb.webp" width="140" alt=""> | <sub>Corallo vaso di fiori<br><code>goniopora&#95;<wbr>lobata</code></sub> | <sub>*Goniopora lobata*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Xenia pulsante<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoantidi<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Marino</sub> | <sub>5–20 cm</sub> |
 
 ## Piante (29)
 

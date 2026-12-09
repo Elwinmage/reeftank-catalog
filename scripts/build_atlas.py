@@ -344,6 +344,11 @@ def read_recipe(path: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+# Largest border noise still taken for a flat background: a blurred photo or
+# a generated clip has a faint vignette (spread 14-17 measured on Wan clips).
+KEY_SPREAD = 28.0
+
+
 def detect_key(frame: Image.Image) -> tuple[int, int, int] | None:
     """Key colour of a frame: its borders, when flat and saturated.
 
@@ -363,7 +368,7 @@ def detect_key(frame: Image.Image) -> tuple[int, int, int] | None:
     ).astype(np.float32)
     median = np.median(border, axis=0)
     spread = float(np.median(np.abs(border - median).max(axis=1)))
-    if spread > 12 or float(median.max() - median.min()) < 100:
+    if spread > KEY_SPREAD or float(median.max() - median.min()) < 100:
         return None
     r, g, b = (round(float(v)) for v in median)
     return r, g, b

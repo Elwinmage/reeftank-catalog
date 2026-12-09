@@ -140,11 +140,18 @@ Una especie sin vídeos tiene un atlas más sencillo hecho a partir de una sola 
 | <img src="docs/thumbs/fish/paracheirodon_innesi.webp" width="140" alt=""> | <sub>Tetra neón<br><code>paracheirodon&#95;<wbr>innesi</code></sub> | <sub>*Paracheirodon innesi*</sub> | <sub>Agua dulce</sub> | <sub>3–4 cm</sub> | <sub>En cardumen · se esconde de noche</sub> | ✔ |
 | <img src="docs/thumbs/fish/hyphessobrycon_eques.webp" width="140" alt=""> | <sub>Tetra serpae<br><code>hyphessobrycon&#95;<wbr>eques</code></sub> | <sub>*Hyphessobrycon eques*</sub> | <sub>Agua dulce</sub> | <sub>3–4.5 cm</sub> | <sub>En cardumen · se esconde de noche</sub> | ✔ |
 
-## Corales (1)
+## Corales (8)
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nombre</sub> | <sub>Nombre científico</sub> | <sub>Agua</sub> | <sub>Tamaño</sub> |
 |---|---|---|---|---|
 | <img src="corals/euphyllia_glabrescens/thumb.webp" width="140" alt=""> | <sub>Coral antorcha<br><code>euphyllia&#95;<wbr>glabrescens</code></sub> | <sub>*Euphyllia glabrescens*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Coral cuero hongo<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Marino</sub> | <sub>15–50 cm</sub> |
+| <img src="corals/catalaphyllia_jardinei/thumb.webp" width="140" alt=""> | <sub>Coral elegancia<br><code>catalaphyllia&#95;<wbr>jardinei</code></sub> | <sub>*Catalaphyllia jardinei*</sub> | <sub>Marino</sub> | <sub>15–30 cm</sub> |
+| <img src="corals/goniopora_lobata/thumb.webp" width="140" alt=""> | <sub>Coral maceta de flores<br><code>goniopora&#95;<wbr>lobata</code></sub> | <sub>*Goniopora lobata*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/fimbriaphyllia_ancora/thumb.webp" width="140" alt=""> | <sub>Coral martillo<br><code>fimbriaphyllia&#95;<wbr>ancora</code></sub> | <sub>*Fimbriaphyllia ancora*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/heliofungia_actiniformis/thumb.webp" width="140" alt=""> | <sub>Coral plato de tentáculos largos<br><code>heliofungia&#95;<wbr>actiniformis</code></sub> | <sub>*Heliofungia actiniformis*</sub> | <sub>Marino</sub> | <sub>10–25 cm</sub> |
+| <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Xenia pulsante<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoantus<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Marino</sub> | <sub>5–20 cm</sub> |
 
 ## Plantas (29)
 

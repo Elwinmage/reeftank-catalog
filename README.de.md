@@ -140,11 +140,18 @@ Eine Art ohne Videos erhält einen einfacheren Atlas aus einem einzigen Foto (*L
 | <img src="docs/thumbs/fish/centropyge_bicolor.webp" width="140" alt=""> | <sub>Zweifarben-Zwergkaiserfisch<br><code>centropyge&#95;<wbr>bicolor</code></sub> | <sub>*Centropyge bicolor*</sub> | <sub>Meerwasser</sub> | <sub>10–15 cm</sub> | <sub>Bleibt an Ort und Stelle · schwebt nachts im Wasser</sub> | ✔ |
 | <img src="docs/thumbs/fish/trichogaster_lalius.webp" width="140" alt=""> | <sub>Zwergfadenfisch<br><code>trichogaster&#95;<wbr>lalius</code></sub> | <sub>*Trichogaster lalius*</sub> | <sub>Süßwasser</sub> | <sub>5–8 cm</sub> | <sub>Freiwasserschwimmer · versteckt sich nachts</sub> | ✔ |
 
-## Korallen (1)
+## Korallen (8)
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Wissenschaftlicher Name</sub> | <sub>Wasser</sub> | <sub>Größe</sub> |
 |---|---|---|---|---|
+| <img src="corals/goniopora_lobata/thumb.webp" width="140" alt=""> | <sub>Blumentopfkoralle<br><code>goniopora&#95;<wbr>lobata</code></sub> | <sub>*Goniopora lobata*</sub> | <sub>Meerwasser</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/catalaphyllia_jardinei/thumb.webp" width="140" alt=""> | <sub>Eleganzkoralle<br><code>catalaphyllia&#95;<wbr>jardinei</code></sub> | <sub>*Catalaphyllia jardinei*</sub> | <sub>Meerwasser</sub> | <sub>15–30 cm</sub> |
 | <img src="corals/euphyllia_glabrescens/thumb.webp" width="140" alt=""> | <sub>Fackelkoralle<br><code>euphyllia&#95;<wbr>glabrescens</code></sub> | <sub>*Euphyllia glabrescens*</sub> | <sub>Meerwasser</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/fimbriaphyllia_ancora/thumb.webp" width="140" alt=""> | <sub>Hammerkoralle<br><code>fimbriaphyllia&#95;<wbr>ancora</code></sub> | <sub>*Fimbriaphyllia ancora*</sub> | <sub>Meerwasser</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Krustenanemone<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Meerwasser</sub> | <sub>5–20 cm</sub> |
+| <img src="corals/heliofungia_actiniformis/thumb.webp" width="140" alt=""> | <sub>Langtentakel-Pilzkoralle<br><code>heliofungia&#95;<wbr>actiniformis</code></sub> | <sub>*Heliofungia actiniformis*</sub> | <sub>Meerwasser</sub> | <sub>10–25 cm</sub> |
+| <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Pilzlederkoralle<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Meerwasser</sub> | <sub>15–50 cm</sub> |
+| <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Pumpende Xenia<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Meerwasser</sub> | <sub>10–30 cm</sub> |
 
 ## Pflanzen (29)
 

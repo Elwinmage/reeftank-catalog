@@ -4,7 +4,8 @@
 build_atlas.py expects coral clips painted in pure R/G/B zones. This script
 starts from photo-like clips (natural colours, flat magenta background):
 
-1. cut out with build_atlas.chroma_key (key found on the borders);
+1. cut out with build_atlas.chroma_key (key found on the borders), or by chroma
+   (reeftank_catalog_still.key_out) when the background is washed out;
 2. colour drift corrected: per channel gain bringing the skeleton base
    (bottom rows, always skeleton) back to its colour on the first day frame;
 3. zones, soft weights: 1 = tentacles, 2 = tentacle tips (bright green),
@@ -38,18 +39,25 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "client"))
 from build_atlas import (
     Clip,
     build_atlas,
     chroma_key,
     detect_key,
+    parse_key,
     read_frames,
     save_webp,
     thumbnail,
 )
+from reeftank_catalog_still import key_out
 
 #: Rows at the bottom of the clip holding only skeleton (colour reference)
 BASE_ROWS = 70
+#: Below this share of the coral, a zone is taken as absent from the species
+MIN_ZONE_SHARE = 0.0005
+#: A zone colour darker than this (brightest channel) is noise, not a colour
+MIN_ZONE_VALUE = 40
 #: Frame width of the 1x atlas, pixels
 FRAME_WIDTH = 256
 
@@ -69,10 +77,26 @@ def blur(a: np.ndarray, sigma: float) -> np.ndarray:
     return ndimage.gaussian_filter(a, sigma)
 
 
+def foot_row(alpha: np.ndarray) -> int:
+    """Number of rows down to the foot of the coral (alpha 0..1).
+
+    A generated coral often stands above the bottom of the picture, on key
+    colour: the foot is the last row holding a real run of coral, so that
+    stray pixels below it are ignored.
+    """
+    rows = np.nonzero((alpha > 0.5).sum(axis=1) >= max(8, alpha.shape[1] // 20))[0]
+    return int(rows[-1]) + 1 if rows.size else alpha.shape[0]
+
+
 def base_colour(rgba: np.ndarray) -> np.ndarray:
     """Mean colour of the opaque skeleton base (bottom rows)."""
     part = rgba[-BASE_ROWS:]
-    solid = part[..., 3] > 250
+    # A washed-out background is cut out by chroma, which leaves the coral a
+    # little translucent: the most opaque pixels of the base, however opaque
+    best = float(part[..., 3].max())
+    solid = part[..., 3] >= max(128.0, min(250.0, best - 5.0))
+    if best < 128.0 or not solid.any():
+        raise SystemExit("no opaque coral at the bottom of the clip (foot not found)")
     return part[..., :3][solid].mean(axis=0)
 
 
@@ -143,6 +167,53 @@ def resize_premul(
     return np.clip(out, 0, 1), a
 
 
+#: A key whose strong and weak channels differ by less than this is a washed-out
+#: background (a pastel green): the coral is then no farther from it, in colour
+#: distance, than its own pale tones, so it is cut out by chroma instead
+VIVID_KEY = 150
+#: Alpha under which a pixel cut out by chroma is taken as background
+ALPHA_FLOOR = 0.35
+
+
+def cut_out(frame: Image.Image, key: tuple[int, int, int]) -> Image.Image:
+    """A frame cut out of its flat background (RGBA).
+
+    A vivid key is removed by colour distance (`chroma_key`). A washed-out one
+    (Gemini answers with a dusty pink or a sage green) by chroma: how much
+    greener (or pinker) than the rest a pixel is, whatever its brightness.
+    """
+    if max(key) - min(key) >= VIVID_KEY:
+        return chroma_key(frame, key)
+    name = "green" if key[1] > max(key[0], key[2]) else "magenta"
+    cut = np.asarray(key_out(frame, name)).astype(np.float32)
+    # The background of a generated clip shimmers: some frames leave a faint
+    # veil of it around the colony (alpha 0.05-0.3), a halo that flickers.
+    # Below the floor a pixel is background, above it the alpha is stretched
+    alpha = cut[..., 3] / 255.0
+    cut[..., 3] = np.clip((alpha - ALPHA_FLOOR) / (1 - ALPHA_FLOOR), 0, 1) * 255
+    return Image.fromarray((cut + 0.5).astype(np.uint8), "RGBA")
+
+
+#: How far (colour distance) the borders of a frame may be from the key given
+#: for it to be taken as the background of that frame
+KEY_FALLBACK_DISTANCE = 90.0
+
+
+def border_near(frame: Image.Image, key: tuple[int, int, int]) -> bool:
+    """True when the borders of a frame are about the colour `key`."""
+    rgb = np.asarray(frame.convert("RGB")).astype(np.float32)
+    border = np.concatenate(
+        [
+            rgb[:4].reshape(-1, 3),
+            rgb[-4:].reshape(-1, 3),
+            rgb[:, :4].reshape(-1, 3),
+            rgb[:, -4:].reshape(-1, 3),
+        ]
+    )
+    median = np.median(border, axis=0)
+    return float(np.linalg.norm(median - np.asarray(key))) <= KEY_FALLBACK_DISTANCE
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command line entry point."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
@@ -154,6 +225,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fps", type=int, default=12)
     parser.add_argument("--meta", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--key",
+        help="#rrggbb background used when none is found on the borders of a frame",
+    )
     parser.add_argument("--columns", type=int, default=None)
     args = parser.parse_args(argv)
 
@@ -168,25 +243,59 @@ def main(argv: list[str] | None = None) -> int:
         "close": (args.close, *rng(args.close_range)),
     }
 
-    # 1-2: cut out, colour drift corrected (kept as 8 bit, full resolution)
-    cut: dict[str, list[tuple[np.ndarray, np.ndarray]]] = {}
-    reference = None
+    # 1: cut out every frame on its key colour
+    fallback = parse_key(args.key) if args.key else None
+    if isinstance(fallback, str):  # "auto"
+        fallback = None
+    keyed: dict[str, list[np.ndarray]] = {}
     for name, (source, span, step) in sources.items():
         frames = read_frames(source, span, step)
         key = detect_key(frames[0])
+        if key is None and fallback is not None and border_near(frames[0], fallback):
+            key = fallback
         if key is None:
             raise SystemExit(f"{source}: no key colour on the borders")
+        # The generated background drifts a little from frame to frame:
+        # each frame is keyed on its own borders, on the first key if unclear
+        keyed[name] = [
+            np.asarray(cut_out(f, detect_key(f) or key)).astype(np.float32)
+            for f in frames
+        ]
+        print(f"{name}: {len(frames)} frames, key {key}")
+
+    # The skeleton base and the skeleton shape are read at the bottom of the
+    # frames: cut them at the foot of the coral (lowest of all the frames)
+    foot = max(
+        foot_row(rgba[..., 3] / 255.0) for items in keyed.values() for rgba in items
+    )
+    print(f"foot at row {foot}")
+
+    # 2: colour drift corrected (kept as 8 bit, full resolution)
+    cut: dict[str, list[tuple[np.ndarray, np.ndarray]]] = {}
+    reference = None
+    last: np.ndarray | None = None
+    for name, rgbas in keyed.items():
         items = []
-        for frame in frames:
-            rgba = np.asarray(chroma_key(frame, key)).astype(np.float32)
-            colour = base_colour(rgba)
+        for rgba in rgbas:
+            rgba = rgba[:foot]
+            try:
+                colour = base_colour(rgba)
+            except SystemExit:
+                # no solid base on this frame (a translucent cut-out): the
+                # gain of the frame before, none before the first good one
+                colour = last if last is not None else reference
             if reference is None:
                 reference = colour
-            gain = reference / np.maximum(colour, 1.0)
+            last = colour
+            gain = (
+                np.ones(3)
+                if colour is None or reference is None
+                else reference / np.maximum(colour, 1.0)
+            )
             rgb = np.clip(rgba[..., :3] * gain + 0.5, 0, 255).astype(np.uint8)
             items.append((rgb, rgba[..., 3] / 255.0))
         cut[name] = items
-        print(f"{name}: {len(items)} frames, key {key}")
+    del keyed
 
     # 3: zones. Skeleton shape from the last close frame (polyps closed);
     # still parts: the median day picture and the closed picture
@@ -210,7 +319,8 @@ def main(argv: list[str] | None = None) -> int:
         np.concatenate([v[a > 0.9].ravel() for _, v, _, a in analysed["day"][:4]]),
         99,
     )
-    palette = []
+    palette: list[np.ndarray] = []
+    area = sum(float((a > 0.9).sum()) for _, _, _, a in analysed["day"][:8])
     for zone in range(3):
         acc, total = np.zeros(3), 0.0
         for rgb, value, weights, alpha in analysed["day"][:8]:
@@ -218,6 +328,12 @@ def main(argv: list[str] | None = None) -> int:
             chroma = rgb / np.maximum(value[..., None] * 255.0, 1.0) * top * 255
             acc += (chroma * w[..., None]).reshape(-1, 3).sum(axis=0)
             total += w.sum()
+        mean = acc / max(total, 1.0)
+        if zone and (total < MIN_ZONE_SHARE * area or mean.max() < MIN_ZONE_VALUE):
+            # a zone the coral does not show (no fluo tips, no bare skeleton):
+            # the colour of the tentacles rather than black in the editor
+            palette.append(palette[0])
+            continue
         palette.append(np.clip(acc / max(total, 1.0), 0, 255))
     hexes = ["#" + "".join(f"{round(float(c)):02x}" for c in p) for p in palette]
     print("default palette:", hexes)

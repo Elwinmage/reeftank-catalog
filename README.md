@@ -140,10 +140,17 @@ A species without videos gets a simpler atlas made from a single photo (*LD*): t
 | <img src="docs/thumbs/fish/hypancistrus_zebra.webp" width="140" alt=""> | <sub>Zebra pleco<br><code>hypancistrus&#95;<wbr>zebra</code></sub> | <sub>*Hypancistrus zebra*</sub> | <sub>Freshwater</sub> | <sub>7–10 cm</sub> | <sub>Bottom dweller · hides at night</sub> | ✔ |
 | <img src="docs/thumbs/fish/danio_rerio.webp" width="140" alt=""> | <sub>Zebrafish<br><code>danio&#95;<wbr>rerio</code></sub> | <sub>*Danio rerio*</sub> | <sub>Freshwater</sub> | <sub>4–5 cm</sub> | <sub>Shoaling · hides at night</sub> | ✔ |
 
-## Corals (1)
+## Corals (8)
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Scientific name</sub> | <sub>Water</sub> | <sub>Size</sub> |
 |---|---|---|---|---|
+| <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Button polyps<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Marine</sub> | <sub>5–20 cm</sub> |
+| <img src="corals/catalaphyllia_jardinei/thumb.webp" width="140" alt=""> | <sub>Elegance coral<br><code>catalaphyllia&#95;<wbr>jardinei</code></sub> | <sub>*Catalaphyllia jardinei*</sub> | <sub>Marine</sub> | <sub>15–30 cm</sub> |
+| <img src="corals/goniopora_lobata/thumb.webp" width="140" alt=""> | <sub>Flowerpot coral<br><code>goniopora&#95;<wbr>lobata</code></sub> | <sub>*Goniopora lobata*</sub> | <sub>Marine</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/fimbriaphyllia_ancora/thumb.webp" width="140" alt=""> | <sub>Hammer coral<br><code>fimbriaphyllia&#95;<wbr>ancora</code></sub> | <sub>*Fimbriaphyllia ancora*</sub> | <sub>Marine</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/heliofungia_actiniformis/thumb.webp" width="140" alt=""> | <sub>Long tentacle plate coral<br><code>heliofungia&#95;<wbr>actiniformis</code></sub> | <sub>*Heliofungia actiniformis*</sub> | <sub>Marine</sub> | <sub>10–25 cm</sub> |
+| <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Pulsing xenia<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Marine</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Toadstool leather coral<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Marine</sub> | <sub>15–50 cm</sub> |
 | <img src="corals/euphyllia_glabrescens/thumb.webp" width="140" alt=""> | <sub>Torch coral<br><code>euphyllia&#95;<wbr>glabrescens</code></sub> | <sub>*Euphyllia glabrescens*</sub> | <sub>Marine</sub> | <sub>10–30 cm</sub> |
 
 ## Plants (29)

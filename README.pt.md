@@ -140,11 +140,18 @@ Uma espécie sem vídeos tem um atlas mais simples feito a partir de uma só fot
 | <img src="docs/thumbs/fish/gymnocorymbus_ternetzi.webp" width="140" alt=""> | <sub>Tetra-preto<br><code>gymnocorymbus&#95;<wbr>ternetzi</code></sub> | <sub>*Gymnocorymbus ternetzi*</sub> | <sub>Água doce</sub> | <sub>5–6 cm</sub> | <sub>Em cardume · esconde-se à noite</sub> | ✔ |
 | <img src="docs/thumbs/fish/hyphessobrycon_eques.webp" width="140" alt=""> | <sub>Tetra-serpae<br><code>hyphessobrycon&#95;<wbr>eques</code></sub> | <sub>*Hyphessobrycon eques*</sub> | <sub>Água doce</sub> | <sub>3–4.5 cm</sub> | <sub>Em cardume · esconde-se à noite</sub> | ✔ |
 
-## Corais (1)
+## Corais (8)
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome científico</sub> | <sub>Água</sub> | <sub>Tamanho</sub> |
 |---|---|---|---|---|
+| <img src="corals/goniopora_lobata/thumb.webp" width="140" alt=""> | <sub>Coral vaso de flores<br><code>goniopora&#95;<wbr>lobata</code></sub> | <sub>*Goniopora lobata*</sub> | <sub>Marinho</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Coral-couro cogumelo<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Marinho</sub> | <sub>15–50 cm</sub> |
+| <img src="corals/catalaphyllia_jardinei/thumb.webp" width="140" alt=""> | <sub>Coral-elegância<br><code>catalaphyllia&#95;<wbr>jardinei</code></sub> | <sub>*Catalaphyllia jardinei*</sub> | <sub>Marinho</sub> | <sub>15–30 cm</sub> |
+| <img src="corals/fimbriaphyllia_ancora/thumb.webp" width="140" alt=""> | <sub>Coral-martelo<br><code>fimbriaphyllia&#95;<wbr>ancora</code></sub> | <sub>*Fimbriaphyllia ancora*</sub> | <sub>Marinho</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/heliofungia_actiniformis/thumb.webp" width="140" alt=""> | <sub>Coral-prato de tentáculos longos<br><code>heliofungia&#95;<wbr>actiniformis</code></sub> | <sub>*Heliofungia actiniformis*</sub> | <sub>Marinho</sub> | <sub>10–25 cm</sub> |
 | <img src="corals/euphyllia_glabrescens/thumb.webp" width="140" alt=""> | <sub>Coral-tocha<br><code>euphyllia&#95;<wbr>glabrescens</code></sub> | <sub>*Euphyllia glabrescens*</sub> | <sub>Marinho</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Xénia pulsante<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Marinho</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoantídeos<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Marinho</sub> | <sub>5–20 cm</sub> |
 
 ## Plantas (29)
 

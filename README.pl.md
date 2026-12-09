@@ -140,11 +140,18 @@ Gatunek bez nagrań ma prostszy atlas zrobiony z jednego zdjęcia (*LD*): całe 
 | <img src="docs/thumbs/fish/ecsenius_bicolor.webp" width="140" alt=""> | <sub>Ślizg dwubarwny<br><code>ecsenius&#95;<wbr>bicolor</code></sub> | <sub>*Ecsenius bicolor*</sub> | <sub>Morska</sub> | <sub>8–10 cm</sub> | <sub>Przydenny · chowa się w nocy</sub> | ✔ |
 | <img src="docs/thumbs/fish/salarias_fasciatus.webp" width="140" alt=""> | <sub>Ślizg kosiarka<br><code>salarias&#95;<wbr>fasciatus</code></sub> | <sub>*Salarias fasciatus*</sub> | <sub>Morska</sub> | <sub>12–14 cm</sub> | <sub>Przydenny · chowa się w nocy</sub> | ✔ |
 
-## Koralowce (1)
+## Koralowce (8)
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nazwa</sub> | <sub>Nazwa naukowa</sub> | <sub>Woda</sub> | <sub>Rozmiar</sub> |
 |---|---|---|---|---|
+| <img src="corals/goniopora_lobata/thumb.webp" width="140" alt=""> | <sub>Koral doniczkowy<br><code>goniopora&#95;<wbr>lobata</code></sub> | <sub>*Goniopora lobata*</sub> | <sub>Morska</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/catalaphyllia_jardinei/thumb.webp" width="140" alt=""> | <sub>Koral elegancki<br><code>catalaphyllia&#95;<wbr>jardinei</code></sub> | <sub>*Catalaphyllia jardinei*</sub> | <sub>Morska</sub> | <sub>15–30 cm</sub> |
+| <img src="corals/fimbriaphyllia_ancora/thumb.webp" width="140" alt=""> | <sub>Koral młotek<br><code>fimbriaphyllia&#95;<wbr>ancora</code></sub> | <sub>*Fimbriaphyllia ancora*</sub> | <sub>Morska</sub> | <sub>10–30 cm</sub> |
 | <img src="corals/euphyllia_glabrescens/thumb.webp" width="140" alt=""> | <sub>Koral pochodnia<br><code>euphyllia&#95;<wbr>glabrescens</code></sub> | <sub>*Euphyllia glabrescens*</sub> | <sub>Morska</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Koral skórzasty grzybowy<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Morska</sub> | <sub>15–50 cm</sub> |
+| <img src="corals/heliofungia_actiniformis/thumb.webp" width="140" alt=""> | <sub>Koral talerzowy długomacki<br><code>heliofungia&#95;<wbr>actiniformis</code></sub> | <sub>*Heliofungia actiniformis*</sub> | <sub>Morska</sub> | <sub>10–25 cm</sub> |
+| <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Ksenia pulsująca<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Morska</sub> | <sub>10–30 cm</sub> |
+| <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoantusy<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Morska</sub> | <sub>5–20 cm</sub> |
 
 ## Rośliny (29)
 

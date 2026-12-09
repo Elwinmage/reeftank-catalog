@@ -1,0 +1,65 @@
+{
+  "kind": "coral",
+  "frame": [
+    256,
+    156
+  ],
+  "columns": 8,
+  "clips": {
+    "day": {
+      "from": 0,
+      "to": 48,
+      "fps": 12,
+      "loop": true,
+      "pingpong": true
+    },
+    "close": {
+      "from": 49,
+      "to": 97,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "atlas": {
+    "shade": "sarcophyton_glaucum.shade.webp",
+    "mask": "sarcophyton_glaucum.mask.png"
+  },
+  "thumbnail": "thumb.webp",
+  "names": {
+    "en": "Toadstool leather coral",
+    "fr": "Corail cuir champignon",
+    "de": "Pilzlederkoralle",
+    "es": "Coral cuero hongo",
+    "it": "Corallo cuoio fungo",
+    "nl": "Paddenstoelleerkoraal",
+    "pl": "Koral skórzasty grzybowy",
+    "pt": "Coral-couro cogumelo"
+  },
+  "scientific": "Sarcophyton glaucum",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    15,
+    50
+  ],
+  "palette": [
+    {
+      "fluo": false,
+      "default": "#c08a2a"
+    },
+    {
+      "fluo": false,
+      "default": "#c08a2a"
+    },
+    {
+      "fluo": false,
+      "default": "#c08a2a"
+    }
+  ],
+  "source": {
+    "type": "ai-generated",
+    "model": "wan2.1-vace-14b",
+    "date": "2026-12-09"
+  }
+}

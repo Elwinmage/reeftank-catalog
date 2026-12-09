@@ -1,0 +1,65 @@
+{
+  "kind": "coral",
+  "frame": [
+    256,
+    132
+  ],
+  "columns": 8,
+  "clips": {
+    "day": {
+      "from": 0,
+      "to": 48,
+      "fps": 12,
+      "loop": true,
+      "pingpong": true
+    },
+    "close": {
+      "from": 49,
+      "to": 97,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "atlas": {
+    "shade": "goniopora_lobata.shade.webp",
+    "mask": "goniopora_lobata.mask.png"
+  },
+  "thumbnail": "thumb.webp",
+  "names": {
+    "en": "Flowerpot coral",
+    "fr": "Corail pot de fleurs",
+    "de": "Blumentopfkoralle",
+    "es": "Coral maceta de flores",
+    "it": "Corallo vaso di fiori",
+    "nl": "Bloempotkoraal",
+    "pl": "Koral doniczkowy",
+    "pt": "Coral vaso de flores"
+  },
+  "scientific": "Goniopora lobata",
+  "water_types": [
+    "marine"
+  ],
+  "size_cm": [
+    10,
+    30
+  ],
+  "palette": [
+    {
+      "fluo": false,
+      "default": "#e8c263"
+    },
+    {
+      "fluo": true,
+      "default": "#bff3a0"
+    },
+    {
+      "fluo": false,
+      "default": "#edd4d8"
+    }
+  ],
+  "source": {
+    "type": "ai-generated",
+    "model": "wan2.1-vace-14b",
+    "date": "2026-12-09"
+  }
+}

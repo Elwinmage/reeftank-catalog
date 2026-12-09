@@ -31,6 +31,15 @@ colour zones of the palette, then the staged coral is accepted like the others.
     python scripts/wan_clips.py --section corals todo
     python scripts/wan_clips.py --section corals still xenia open   # the picture prompt
     python scripts/wan_clips.py --section corals generate --only xenia
+    python scripts/wan_clips.py --section corals generate --only xenia --gemini
+
+With `--gemini` (and `GEMINI_API_KEY`) the two pictures a coral lacks are asked
+from Gemini with the wording of `still`: the open one on magenta then green, or
+always on `--background green`; a coral the magenta eats into (pale, pink) is
+asked again on green by itself (`photos/<id>-<n>.png`), then the closed one, which retouches the open one
+(`photos/<id>-closed.png`). They are checked (flat background, colony whole, the
+closed one smaller and at the same place), the refused ones kept as `-refused`.
+The checks cannot tell a half closed colony: look at the closed picture.
     python scripts/wan_clips.py --section corals review
 
 The reference photo of a species is the one `generate_stills.py --photos photos/`
@@ -144,7 +153,17 @@ import generate_stills as stills
 from generate_stills import read_descriptor, saved_photos, species_name
 from make_demo import frames_of
 from reeftank_catalog_invert import invert_form
-from reeftank_catalog_still import corners, is_real_animation, nearest_key
+from reeftank_catalog_still import (
+    EDGE_MARGIN,
+    MIN_WIDTH,
+    OPAQUE,
+    UNIFORM_STD,
+    corner_spread,
+    corners,
+    is_real_animation,
+    key_out,
+    nearest_key,
+)
 from reeftank_catalog_still import detect_key as photo_key
 from validate import KINDS
 
@@ -167,6 +186,17 @@ ALL_CLIPS = CLIP_NAMES + CORAL_CLIPS
 CORAL_SEEDS = Path("prompts") / "corals"
 #: Pictures of a coral: the open one is `photos/<id>-<n>.png`, the closed one this
 CLOSED_PHOTO = "{id}-closed.png"
+#: Gemini pictures of a coral: ratio (the video is 832x480), smallest share of the
+#: width the colony fills, largest area of the closed colony against the open one,
+#: and how far the closed one may stand from the open one (share of the picture)
+CORAL_ASPECT = "16:9"
+CORAL_MIN_SHARE = 0.4
+CLOSED_MAX_AREA = 0.95
+CLOSED_MAX_SHIFT = (0.08, 0.05)
+#: A colony the key colour eats into (pale or pink on magenta) comes out of the
+#: cut-out translucent: below this mean opacity (measured 0.70 on a pale Xenia,
+#: 1.00 on a contrasted coral) the picture is asked again on the other colour
+CORAL_MIN_OPACITY = 0.9
 DEFAULT_COMFY = "http://127.0.0.1:8188"
 WORKFLOW_NAME = "wan_workflow.json"
 #: Background removal model of rembg, and the alpha below which a pixel is dropped
@@ -193,6 +223,8 @@ PREVIEW_BACKGROUND = (16, 48, 88, 255)
 PREVIEW_ZOOM = 2
 PREVIEW_FPS = 24
 PREVIEW_SWIMS = 3
+#: Coral preview: back-and-forth cycles of the day clip before the closing
+PREVIEW_CORAL_CYCLES = 1
 TIMEOUT = 30
 
 
@@ -297,10 +329,25 @@ def coral_targets(root: Path, only: list[str] | None = None) -> list[Path]:
     ]
 
 
-def clip_range(spec: dict[str, Any], clip: str) -> str:
-    """`from-to:step` of the frames of a clip `coral_natural.py` keeps."""
+def clip_range(spec: dict[str, Any], clip: str, available: int | None = None) -> str:
+    """`from-to:step` of the frames of a clip `coral_natural.py` keeps.
+
+    `available` is the number of frames the video really has. A workflow often
+    sets its own length (a node of its own, not the wording): cutting such a
+    video at the frames the wording asks would stop a closing half way, so the
+    whole video is kept, thinned to about the frames asked.
+    """
     item = spec["clips"][clip]
-    return str(item.get("range") or f"0-{int(item['frames']) - 1}:1")
+    wanted = int(item["frames"])
+    if available is None or available == wanted:
+        return str(item.get("range") or f"0-{wanted - 1}:1")
+    step = max(1, round(available / wanted))
+    return f"0-{available - 1}:{step}"
+
+
+def count_frames(video: Path) -> int:
+    """Number of frames of a video (or animated picture)."""
+    return len(build_atlas.read_frames(video))
 
 
 def reference_background(folder: Path) -> tuple[str, tuple[int, int, int]]:
@@ -665,6 +712,20 @@ def upload(base: str, path: Path, name: str) -> str:
     return f"{folder}/{answer['name']}" if folder else str(answer["name"])
 
 
+def release(base: str) -> None:
+    """Ask ComfyUI to unload its models and free the memory of the card.
+
+    Its own unloading can leave the VRAM full after a job (ROCm): the next one
+    then loads its models with nothing usable and stalls. Best effort: an old
+    ComfyUI without the route, or one that does not answer, is not an error.
+    """
+    body = json.dumps({"unload_models": True, "free_memory": True}).encode()
+    try:
+        _call(f"{base}/free", body, {"Content-Type": "application/json"})
+    except ComfyError:
+        pass
+
+
 def queue(base: str, workflow: dict[str, Any]) -> str:
     """Queue a workflow; its prompt id."""
     body = json.dumps({"prompt": workflow, "client_id": uuid.uuid4().hex}).encode()
@@ -812,10 +873,14 @@ def make_clip(
         "STRENGTH": clip_strength(spec),
         "PREFIX": f"reeftank/{entry_id}_{clip}",
     }
-    prompt_id = queue(base, fill(workflow, values))
-    item = video_of(wait(base, prompt_id, args.timeout, args.poll))
-    video = folder / f"{clip}{Path(item['filename']).suffix.lower()}"
-    video.write_bytes(fetch(base, item))
+    release(base)  # the card is free when the models of this clip are loaded
+    try:
+        prompt_id = queue(base, fill(workflow, values))
+        item = video_of(wait(base, prompt_id, args.timeout, args.poll))
+        video = folder / f"{clip}{Path(item['filename']).suffix.lower()}"
+        video.write_bytes(fetch(base, item))
+    finally:
+        release(base)  # and left free for whatever comes next, a failure too
     log = _read_json(folder / "wan.json")
     log[clip] = {
         "seed": seed,
@@ -949,6 +1014,207 @@ def coral_photos(
     return reference_photo(args.photos, entry_id), closed if closed.is_file() else None
 
 
+def coral_wording(
+    spec: dict[str, Any], kind: str, species: str, background: str
+) -> str:
+    """The prompt of a coral picture (`open` or `closed`) on a background."""
+    wording = (spec.get("stills") or {}).get(kind)
+    if wording is None:
+        raise SystemExit(f"no wording for a {kind} picture of a coral")
+    return wording.replace("[SPECIE]", species).replace("[BACKGROUND]", background)
+
+
+def _colony(photo: Image.Image, key: str) -> np.ndarray:
+    """Where the colony is on its key colour (boolean map)."""
+    alpha = key_out(photo, key).getchannel("A").point(OPAQUE)
+    return np.asarray(alpha) > 0
+
+
+def keyed_opacity(photo: Image.Image) -> float | None:
+    """Mean opacity of a colony cut out of its background, as the clips are.
+
+    Measured with `build_atlas.chroma_key` on the border colour. Near 1 for a
+    colony that stands out from its background, lower when the key colour eats
+    into it. None when the background is not a key colour.
+    """
+    frame = photo.convert("RGB")
+    key = build_atlas.detect_key(frame.convert("RGBA"))
+    if key is None:
+        return None
+    alpha = np.asarray(build_atlas.chroma_key(frame, key))[..., 3] / 255.0
+    colony = alpha > 0.05
+    return float(alpha[colony].mean()) if colony.any() else None
+
+
+def check_coral_photo(
+    photo: Image.Image, key: str | None = None, opened: Image.Image | None = None
+) -> list[str]:
+    """Why a coral picture does not fit (empty when it does).
+
+    A flat key colour in the corners, the colony whole (its foot may be cut by
+    the bottom edge, nothing else) and filling the picture. For the closed one,
+    `opened` is the open picture: the colony has to stand where it stood and be
+    smaller. A colony still open is not seen by these checks: look at it.
+    """
+    problems: list[str] = []
+    if photo.width < MIN_WIDTH:
+        problems.append(
+            f"picture too small: {photo.width} px wide (at least {MIN_WIDTH})"
+        )
+    rgb = np.asarray(photo.convert("RGB"), dtype=np.float64)
+    name = key or photo_key(rgb)
+    if name is None:
+        return [*problems, "corners are not a flat magenta or green background"]
+    if corner_spread(rgb) > UNIFORM_STD:
+        problems.append("background is not uniform in the corners")
+    colony = _colony(photo, name)
+    if not colony.any():
+        return [*problems, "no coral found on the background"]
+    ys, xs = np.nonzero(colony)
+    width, height = photo.size
+    if (
+        xs.min() < EDGE_MARGIN
+        or ys.min() < EDGE_MARGIN
+        or xs.max() >= width - EDGE_MARGIN
+    ):
+        problems.append("the coral touches the edge of the picture (cut off)")
+    if opened is None:
+        if (xs.max() - xs.min() + 1) / width < CORAL_MIN_SHARE:
+            problems.append(
+                f"the coral is too small (under {CORAL_MIN_SHARE:.0%} wide)"
+            )
+        return problems
+    before = _colony(opened, name)
+    if not before.any():
+        return problems
+    by, bx = np.nonzero(before)
+    ratio = (colony.sum() / colony.size) / (before.sum() / before.size)
+    if ratio > CLOSED_MAX_AREA:
+        problems.append("the coral is not smaller than the open one: not closed")
+    shift_x = (
+        abs((xs.min() + xs.max()) / width - (bx.min() + bx.max()) / opened.width) / 2
+    )
+    shift_y = abs(ys.max() / height - by.max() / opened.height)
+    if shift_x > CLOSED_MAX_SHIFT[0] or shift_y > CLOSED_MAX_SHIFT[1]:
+        problems.append("the coral is not where the open one stands: framing changed")
+    return problems
+
+
+def ask_coral_picture(
+    kind: str,
+    entry_id: str,
+    species: str,
+    spec: dict[str, Any],
+    photos: Path,
+    key: str,
+    model: str,
+    attempts: int,
+    delay: float,
+    opened: Path | None = None,
+    background: str | None = None,
+) -> Path | None:
+    """A picture of a coral from Gemini, kept in `photos`; None when none fits.
+
+    `open`: asked on magenta, then green (`<id>-<n>.png`), or always on
+    `background` when given (a pale coral is lost on magenta). `closed`: the open
+    picture is sent with the prompt and retouched, on the same background
+    (`<id>-closed.png`). The refused ones are kept as `-refused`. A fatal
+    `GenerationError` (key refused, quota) goes up.
+    """
+    photos.mkdir(parents=True, exist_ok=True)
+    number = max((n for n, _ in saved_photos(photos, entry_id)), default=0)
+    fixed = background
+    reference = Image.open(opened).convert("RGB") if opened is not None else None
+    image = None
+    if reference is not None:
+        buffer = io.BytesIO()
+        reference.save(buffer, "PNG")
+        image = buffer.getvalue()
+    for attempt in range(attempts):
+        if reference is not None:
+            rgb = np.asarray(reference)
+            background = photo_key(rgb) or nearest_key(rgb)
+            prompt = "Retouch the attached picture. " + coral_wording(
+                spec, kind, species, background
+            )
+        else:
+            asked = stills.BACKGROUNDS[attempt % len(stills.BACKGROUNDS)]
+            background = fixed or asked
+            prompt = coral_wording(spec, kind, species, background)
+        try:
+            if image is None:
+                blob = stills.generate(prompt, model, key, CORAL_ASPECT)
+            else:
+                blob = stills.generate(prompt, model, key, CORAL_ASPECT, image=image)
+            photo = Image.open(io.BytesIO(blob))
+            photo.load()
+        except stills.GenerationError as err:
+            if err.fatal:
+                raise
+            print(f"{entry_id}: no picture ({err})")
+            time.sleep(delay)
+            continue
+        except (OSError, ValueError):
+            print(f"{entry_id}: the answer is not an image")
+            continue
+        time.sleep(delay)
+        problems = check_coral_photo(photo, background, reference)
+        if kind == "open" and not problems and fixed is None:
+            opacity = keyed_opacity(photo)
+            if opacity is not None and opacity < CORAL_MIN_OPACITY:
+                other = next(b for b in stills.BACKGROUNDS if b != background)
+                problems.append(
+                    f"the coral is lost on {background} (opacity {opacity:.2f}): "
+                    f"asked on {other} from now on"
+                )
+                fixed = other
+        if kind == "closed":
+            path = photos / f"{entry_id}-closed{'-refused' if problems else ''}.png"
+        else:
+            number += 1
+            path = photos / f"{entry_id}-{number}{'-refused' if problems else ''}.png"
+        photo.save(path)
+        if not problems:
+            return path
+        print(f"{entry_id}: {kind} picture refused ({'; '.join(problems)})")
+    return None
+
+
+def ask_coral_pair(
+    args: argparse.Namespace,
+    spec: dict[str, Any],
+    key: str,
+    entry_id: str,
+    opened: Path | None,
+    closed: Path | None,
+) -> tuple[Path | None, Path | None]:
+    """The pictures of a coral still missing, asked from Gemini.
+
+    The closed one is asked once the open one is there. A picture that cannot be
+    had stays None; a fatal `GenerationError` goes up.
+    """
+    species = coral_name(args.root, entry_id)
+    asked = (spec, args.photos, key, args.gemini_model, args.attempts, args.delay)
+    if opened is None:
+        print(f"{entry_id}: asking Gemini for the open picture...", flush=True)
+        opened = ask_coral_picture(
+            "open",
+            entry_id,
+            species,
+            *asked,
+            background=getattr(args, "background", None),
+        )
+    if closed is None and opened is not None:
+        print(f"{entry_id}: asking Gemini for the closed picture...", flush=True)
+        closed = ask_coral_picture("closed", entry_id, species, *asked, opened=opened)
+        if closed is not None:
+            print(
+                f"{entry_id}: look at {closed}: every polyp must be retracted "
+                "(put your own picture there otherwise)"
+            )
+    return opened, closed
+
+
 def prepare_coral_references(
     opened: Path, closed: Path, folder: Path, size: tuple[int, int]
 ) -> None:
@@ -956,6 +1222,15 @@ def prepare_coral_references(
     folder.mkdir(parents=True, exist_ok=True)
     fit_reference(Image.open(opened), size).save(folder / "reference.png")
     fit_reference(Image.open(closed), size).save(folder / "reference_closed.png")
+
+
+def references_stale(folder: Path, opened: Path, closed: Path) -> bool:
+    """True when a reference is missing or older than the picture it comes from."""
+    for name, photo in (("reference.png", opened), ("reference_closed.png", closed)):
+        reference = folder / name
+        if not reference.exists() or reference.stat().st_mtime < photo.stat().st_mtime:
+            return True
+    return False
 
 
 def write_coral_meta(root: Path, folder: Path, spec: dict[str, Any]) -> None:
@@ -983,6 +1258,16 @@ def stage_coral(folder: Path, spec: dict[str, Any]) -> Path:
     out = folder / "build"
     if (out / entry_id).exists():
         shutil.rmtree(out / entry_id)
+    ranges = {}
+    for name, video in (("day", day), ("close", close)):
+        available = count_frames(video)
+        ranges[name] = clip_range(spec, name, available)
+        if available != int(spec["clips"][name]["frames"]):
+            print(
+                f"{entry_id}: {name}: the video has {available} frames, the wording"
+                f" asks {spec['clips'][name]['frames']}: whole video used"
+                f" ({ranges[name]}); set the length in the workflow to change it"
+            )
     status = coral_natural.main(
         [
             entry_id,
@@ -991,15 +1276,17 @@ def stage_coral(folder: Path, spec: dict[str, Any]) -> Path:
             "--close",
             str(close),
             "--day-range",
-            clip_range(spec, "day"),
+            ranges["day"],
             "--close-range",
-            clip_range(spec, "close"),
+            ranges["close"],
             "--fps",
             str(int(spec.get("atlas_fps", 12))),
             "--meta",
             str(folder / "meta.json"),
             "--out",
             str(out),
+            "--key",
+            "#{:02x}{:02x}{:02x}".format(*reference_background(folder)[1]),
         ]
     )
     if status:
@@ -1018,11 +1305,9 @@ def generate_corals(args: argparse.Namespace) -> int:
     """`generate` for the corals: both clips of each coral to make, then staged.
 
     A coral needs its two pictures (`photos/<id>-<n>.png` open and
-    `photos/<id>-closed.png`): they are made apart (`still` prints the prompt).
+    `photos/<id>-closed.png`): made apart (`still` prints the prompt), or asked
+    from Gemini with `--gemini` (the closed one retouches the open one).
     """
-    if args.gemini:
-        print("--gemini: the pictures of a coral are made apart (see `still`)")
-        return 2
     spec = load_spec(args.prompts)
     workflow = load_workflow(args.workflow)
     missing = [n for n in REQUIRED if n not in placeholders_in(workflow)]
@@ -1034,6 +1319,10 @@ def generate_corals(args: argparse.Namespace) -> int:
     if args.limit:
         todo = todo[: args.limit]
     size = (int(spec["size"][0]), int(spec["size"][1]))
+    gemini_key = os.environ.get(stills.KEY_ENV, "") if args.gemini else ""
+    if args.gemini and not gemini_key:
+        print(f"--gemini: set {stills.KEY_ENV} to the Gemini API key")
+        return 2
     done, failed, waiting = 0, [], 0
     for entry in todo:
         folder = args.work / entry.name
@@ -1041,6 +1330,19 @@ def generate_corals(args: argparse.Namespace) -> int:
         kept = all(
             (folder / n).exists() for n in ("reference.png", "reference_closed.png")
         )
+        if gemini_key and not kept and (opened is None or closed is None):
+            try:
+                opened, closed = ask_coral_pair(
+                    args, spec, gemini_key, entry.name, opened, closed
+                )
+            except stills.GenerationError as err:
+                print(f"stopped on {entry.name}: {err}; start again later")
+                return 2
+            if opened is None or closed is None:
+                failed.append(entry.name)
+                missing_kind = "open" if opened is None else "closed"
+                print(f"{entry.name}: failed (no {missing_kind} picture fits)")
+                continue
         if (opened is None or closed is None) and not kept:
             waiting += 1
             print(
@@ -1048,8 +1350,15 @@ def generate_corals(args: argparse.Namespace) -> int:
                 f"{args.photos}/{CLOSED_PHOTO.format(id=entry.name)}"
             )
             continue
-        if opened is not None and closed is not None and (args.redo or not kept):
-            prepare_coral_references(opened, closed, folder, size)
+        if opened is not None and closed is not None:
+            stale = references_stale(folder, opened, closed)
+            if args.redo or not kept or stale:
+                if stale and kept and any(clip_file(folder, c) for c in CORAL_CLIPS):
+                    print(
+                        f"{entry.name}: the pictures are newer than the clips: "
+                        f"`redo {entry.name}` to make them again from the new ones"
+                    )
+                prepare_coral_references(opened, closed, folder, size)
         write_coral_meta(args.root, folder, spec)
         species = coral_name(args.root, entry.name)
         try:
@@ -1268,7 +1577,7 @@ def coral_timeline(
 ) -> list[Image.Image]:
     """The frames of a coral atlas in its default colours, played at `fps`.
 
-    The day clip three times (back and forth), then the polyps closing, then the
+    The day clip once (back and forth), then the polyps closing, then the
     closed coral for a moment. The card recolours `shade` with the palette:
     pixel = shade x (w1.c1 + w2.c2 + w3.c3 + (1 - w1 - w2 - w3).c4).
     """
@@ -1301,7 +1610,7 @@ def coral_timeline(
         name: max(1, round(fps / int(clips[name].get("fps", 12)))) for name in clips
     }
     shown: list[Image.Image] = []
-    for index, name in [(i, "day") for i in cycle * PREVIEW_SWIMS] + [
+    for index, name in [(i, "day") for i in cycle * PREVIEW_CORAL_CYCLES] + [
         (i, "close") for i in close
     ]:
         shown += [frame(index)] * ticks[name]
@@ -1578,10 +1887,17 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_argument("--timeout", type=float, default=3600, help="seconds per clip")
     sub.add_argument("--poll", type=float, default=5, help="seconds between checks")
     sub.add_argument(
-        "--gemini", action="store_true", help="ask Gemini the missing photos"
+        "--gemini",
+        action="store_true",
+        help="ask Gemini the missing photos (the pictures of a coral too)",
     )
     sub.add_argument("--gemini-model", default=stills.DEFAULT_MODEL)
-    sub.add_argument("--attempts", type=int, default=3, help="photo requests a fish")
+    sub.add_argument(
+        "--background",
+        choices=stills.BACKGROUNDS,
+        help="corals: ask the open picture always on this colour (pale coral: green)",
+    )
+    sub.add_argument("--attempts", type=int, default=3, help="photo requests a picture")
     sub.add_argument("--delay", type=float, default=3.0, help="seconds between them")
     sub.add_argument("--matte-model", default=DEFAULT_MATTE, help="rembg model")
     sub.add_argument(
@@ -1647,15 +1963,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "still":
         spec = load_spec(args.prompts)
-        wording = (spec.get("stills") or {}).get(args.kind)
-        if wording is None:
-            raise SystemExit(f"{args.prompts}: no wording for a {args.kind} picture")
         species = coral_name(args.root, args.id)
-        print(
-            wording.replace("[SPECIE]", species).replace(
-                "[BACKGROUND]", args.background
-            )
-        )
+        print(coral_wording(spec, args.kind, species, args.background))
         return 0
     if args.command == "template":
         result, report = make_template(load_workflow(args.export))
