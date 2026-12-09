@@ -293,8 +293,38 @@ def test_segments_are_joined_where_they_meet() -> None:
     assert len(out) == 11
     assert all(np.array_equal(f, scene(i)) for i, f in enumerate(out))
     # a fixed number of frames left out instead
-    out, joins = long.joined([a, b], 2, align=False)
+    out, joins = long.joined([a, b], 2, align=False, blend=0)
     assert len(out) == 9 + 5 and joins[0][0] == 1
+
+
+def test_the_join_follows_the_fish_not_the_water() -> None:
+    """Noisy water hides the fish to a plain comparison: not to the join."""
+    rng = np.random.default_rng(1)
+
+    def noisy(step: int) -> np.ndarray:
+        noise = rng.integers(-25, 26, (SIZE[1], SIZE[0], 3))
+        return np.clip(scene(step).astype(int) + noise, 0, 255).astype(np.uint8)
+
+    a = [noisy(i) for i in range(9)]
+    b = [noisy(0)] + [noisy(i) for i in range(6, 15)]  # replay: 6 7 8, then new
+    out, joins = long.joined([a, b], 4, blend=0)
+    assert joins[0][0] == 3  # frame 3 of b is step 8, the end of a
+    xs = [int(np.nonzero(f[25, :, 0] > 225)[0].mean()) for f in out]
+    assert all(b2 > a2 for a2, b2 in itertools.pairwise(xs))
+
+
+def test_the_join_is_cross_faded() -> None:
+    a = [np.full((4, 4, 3), 10 * i, np.uint8) for i in range(9)]
+    b = [np.zeros((4, 4, 3), np.uint8)] + [
+        np.full((4, 4, 3), 10 * i + 4, np.uint8) for i in range(5, 12)
+    ]
+    out, joins = long.joined([a, b], 4, align=False, blend=3)
+    assert joins[0][0] == 3 and len(out) == 9 + 4
+    # the last 3 frames of a lean more and more towards their twins in b
+    values = [int(f[0, 0, 0]) for f in out]
+    assert values[:6] == [0, 10, 20, 30, 40, 50]
+    assert values[6:9] == [59, 67, 76]
+    assert values[9:] == [84, 94, 104, 114]
 
 
 # ---------------------------------------------------------------------------
@@ -367,7 +397,10 @@ def test_a_long_video_from_a_picture(setup: dict[str, Any]) -> None:
     assert run(setup, "assemble", "demo", "--out", str(out), "--interpolate", "16") == 0
     assert out.exists()
     # a fixed number of frames left out: the anchor and the replay come back
-    assert run(setup, "assemble", "demo", "--overlap", "1") == 0
+    assert run(setup, "assemble", "demo", "--sheets") == 0
+    sheet = Image.open(work / "join1.png")
+    assert sheet.size == (SIZE[0] // 4 * 12, SIZE[1] // 4 * 2 + 4)
+    assert run(setup, "assemble", "demo", "--overlap", "1", "--blend", "0") == 0
     frames = long.read_segment(work / "frames")
     xs = [int(np.nonzero(f[25, :, 0] > 200)[0][0]) for f in frames]
     assert any(b < a for a, b in itertools.pairwise(xs))

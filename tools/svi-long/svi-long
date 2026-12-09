@@ -1,0 +1,9 @@
+#!/bin/bash
+# Run svi_long.py with the venv made by setup.sh.
+# The ComfyUI server is given by --comfy or by the COMFY_URL variable.
+here="$(cd "$(dirname "$0")" && pwd)"
+if [ ! -x "$here/venv/bin/python" ]; then
+  echo "Run $here/setup.sh first" >&2
+  exit 1
+fi
+exec "$here/venv/bin/python" "$here/svi_long.py" "$@"

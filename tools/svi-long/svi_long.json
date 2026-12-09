@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "model": "wan2.2-i2v-a14b+svi-2.0-pro",
+  "fps": 16,
+  "size": [
+    832,
+    480
+  ],
+  "frames": 81,
+  "overlap": 4,
+  "motion_latents": 1,
+  "color_match": false,
+  "models": {
+    "unet_loader": "UnetLoaderGGUF",
+    "high": "Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf",
+    "low": "Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf",
+    "clip": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "vae": "wan_2.1_vae.safetensors",
+    "loras_high": [
+      [
+        "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+        0.5
+      ],
+      [
+        "SVI_v2_PRO_Wan2.2-I2V-A14B_HIGH_lora_rank_128_fp16.safetensors",
+        1.0
+      ]
+    ],
+    "loras_low": [
+      [
+        "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+        1.0
+      ],
+      [
+        "SVI_v2_PRO_Wan2.2-I2V-A14B_LOW_lora_rank_128_fp16.safetensors",
+        1.0
+      ]
+    ]
+  },
+  "sampling": {
+    "steps": 4,
+    "switch": 2,
+    "cfg": 1.0,
+    "shift": 5.0,
+    "sampler": "euler",
+    "scheduler": "simple"
+  },
+  "negative": "oversaturated, neon colors, overexposed, static, frozen, blurry, motion blur, low quality, jpeg artifacts, distorted body, deformed fish, extra fins, extra fish, two heads, fish fading, deformed coral, coral melting, flicker, scene cut, sudden jump, camera movement, zoom, text, watermark",
+  "scenes": {
+    "fish_in_coral": {
+      "prompt": "Realistic underwater footage of a reef aquarium, continuous single shot from a fixed camera. The same fish as in the first image swims among the same corals, which stay in place and keep their shape and colours. [BEAT] Its body bends smoothly, its fins and tail beat in a natural rhythm. The soft coral tentacles and polyps sway gently in the steady water current. Clear water, natural aquarium lighting, sharp details, smooth natural motion.",
+      "beats": [
+        "The fish leaves its spot and swims slowly forward, gliding between the corals.",
+        "The fish keeps swimming and makes a wide, graceful turn around a coral head.",
+        "The fish slows down, hovers in front of a coral for a moment, then swims on.",
+        "The fish swims calmly across the scene, close to the corals, changing direction smoothly.",
+        "The fish weaves between two corals and comes back towards the middle of the tank.",
+        "The fish swims slowly along the corals, its fins moving gently.",
+        "The fish keeps swimming calmly through the reef."
+      ]
+    }
+  }
+}
