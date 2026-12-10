@@ -243,6 +243,29 @@ def test_key_auto_is_found_on_the_borders(clips: dict[str, Path]) -> None:
     run(clips, "--key", "auto")
 
 
+def test_a_drifted_background_of_the_same_family(
+    clips: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The clip drifted far from the photo, still a green: its own borders."""
+    sage = (150, 200, 120)  # dull (no detect_key), far from the key given
+    frames = [Image.new("RGB", SIZE, sage) for _ in range(2)]
+    for frame in frames:
+        ImageDraw.Draw(frame).ellipse((20, 10, 60, 60), fill=(200, 90, 60))
+    clips["day"] = write_clip(tmp_path / "sage", frames)
+    clips["close"] = clips["day"]
+    run(clips, "--key", "#20e040")
+    assert "taken as the background" in capsys.readouterr().out
+
+
+def test_a_drifted_background_of_another_family(
+    clips: dict[str, Path], tmp_path: Path
+) -> None:
+    pink = write_clip(tmp_path / "pink", [Image.new("RGB", SIZE, (200, 120, 190))])
+    clips["day"] = pink
+    with pytest.raises(SystemExit, match="no key colour on the borders"):
+        run(clips, "--key", "#20e040")  # a green photo, a pink clip
+
+
 def test_helpers() -> None:
     values = coral_natural.smoothstep(np.asarray([0.0, 0.5, 1.0]), 0.0, 1.0)
     assert values.tolist() == [0.0, 0.5, 1.0]

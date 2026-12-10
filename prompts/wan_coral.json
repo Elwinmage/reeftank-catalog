@@ -12,7 +12,8 @@
       "frames": 49,
       "last": "same",
       "range": "0-48:1",
-      "prompt": "A [SPECIE] coral colony, macro studio shot, on a perfectly flat, uniform, bright [BACKGROUND] background, evenly lit from edge to edge. The base of the colony touches the bottom edge of the frame and never moves; the colony stays centered, at the same place and size. [MOTION] Slow calm motion, fixed camera, soft even studio lighting on the coral, natural colors, sharp focus."
+      "prompt": "A [SPECIE] coral colony, macro studio shot, on a perfectly flat, uniform, bright [BACKGROUND] background, evenly lit from edge to edge. Only the base of the colony is fixed: it touches the bottom edge of the frame and never moves, and the colony stays centered. Everything above the base is alive and moves all the time, with wide, clearly visible motion, as in a strong, steady reef current that sweeps from one side to the other and back. [MOTION] Fluid, continuous, lively motion from the first frame to the last, fixed camera, soft even studio lighting on the coral, natural colors, sharp focus.",
+      "strength": 0.7
     },
     "close": {
       "frames": 49,
@@ -27,33 +28,33 @@
   },
   "species_motions": {
     "goniopora_lobata": {
-      "day": "Its long fleshy polyps, each ending in a flower-like crown of tentacles, sway slowly back and forth together as if in a gentle current, and the tentacle crowns open and close very slightly.",
+      "day": "Its long fleshy polyps, each ending in a flower-like crown of tentacles, sway widely together from one side to the other like grass in a strong current, bending and straightening, while the tentacle crowns keep opening and closing.",
       "close": "The long polyps slowly shorten and withdraw into the skeleton, the flower-like crowns folding shut, until only the skeleton surface with small closed bumps remains."
     },
     "sarcophyton_glaucum": {
-      "day": "The wide mushroom-shaped cap stays in place while its short polyps wave gently, and the edge of the cap ripples slightly as if in a gentle current.",
+      "day": "The wide mushroom-shaped cap stays in place, but its many polyps wave strongly and constantly like a field of tiny feathers in a strong current, and the edge of the cap rolls and ripples in clear waves.",
       "close": "The polyps slowly retract into the leathery cap, which folds inward and shrinks into a smooth, closed mushroom on its stalk."
     },
     "xenia": {
-      "day": "Each soft stalk, topped with a feathery crown of tentacles, pulses slowly, the crowns opening and closing in a slow rhythm with a gentle sway.",
+      "day": "Each soft stalk, topped with a feathery crown of tentacles, pulses strongly and rhythmically: the crowns open wide and close tight again and again, every stalk in its own rhythm, while the stalks sway clearly from side to side.",
       "close": "The feathery crowns close and the soft stalks shrink and droop, until the colony is a small, closed, contracted cluster."
     },
     "fimbriaphyllia_ancora": {
-      "day": "Its long fleshy tentacles, with their hammer-shaped tips, sway gently and ripple slowly as if in a gentle current; the tips stay clearly visible.",
+      "day": "Its long fleshy tentacles, with their hammer-shaped tips, sway widely and ripple constantly from one side to the other in a strong current, bending in waves; the tips stay clearly visible.",
       "close": "The long tentacles slowly shrink and retract into the skeleton heads, the hammer-shaped tips folding in, until the polyps are almost fully retracted and the skeleton shows."
     },
     "catalaphyllia_jardinei": {
-      "day": "Its long, soft, wavy tentacles flow gently as if in a gentle current, and the fleshy disc billows slowly around the central mouth.",
+      "day": "Its long, soft, wavy tentacles stream and swing widely from one side to the other in a strong current, rippling in waves along their length, their tips sweeping far left and far right, and the fleshy disc billows and folds around the central mouth.",
       "close": "The tentacles slowly contract and the fleshy disc folds inward, the whole polyp shrinking down onto its single skeleton until it is closed."
     },
     "heliofungia_actiniformis": {
-      "day": "The very long, fine tentacles covering the plate-shaped body flow and sway slowly in all directions as if in a gentle current.",
+      "day": "The very long, fine tentacles covering the plate-shaped body stream and swing widely in a strong current, rippling like long hair in the water, sweeping from one side to the other and back.",
       "close": "The long tentacles slowly shorten and withdraw over the plate-shaped body until it is closed and the tentacles are almost fully retracted."
     },
     "zoanthus": {
-      "day": "Each polyp, a short fleshy column topped by a disc ringed with short tentacles, sways very slightly, the discs wide open and the tentacles waving gently.",
+      "day": "Each polyp, a short fleshy column topped by a wide open disc ringed with tentacles, sways clearly from side to side, the discs tilting and rippling and the tentacles waving constantly in a strong current.",
       "close": "The discs slowly close and the polyps contract, shrinking down into small closed buttons that sit close together."
     }
   },
-  "negative": "vignette, gradient background, dark corners, desaturated background, dull background, oversaturated coral, neon colors, color shift, blurry, motion blur, distorted shape, extra polyps, flicker, sudden jump, camera movement, zoom, fish, shrimp, water, bubbles, rock, sand, shadow, text, watermark"
+  "negative": "vignette, gradient background, dark corners, desaturated background, dull background, oversaturated coral, neon colors, color shift, blurry, motion blur, distorted shape, extra polyps, flicker, sudden jump, camera movement, zoom, fish, shrimp, water, bubbles, rock, sand, shadow, text, watermark, static, frozen, still image, motionless, slideshow"
 }

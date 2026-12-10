@@ -194,13 +194,16 @@ def cut_out(frame: Image.Image, key: tuple[int, int, int]) -> Image.Image:
     return Image.fromarray((cut + 0.5).astype(np.uint8), "RGBA")
 
 
+#: Smallest spread of the channels of a border taken as a key colour (not grey)
+MIN_KEY_CHROMA = 30
+
 #: How far (colour distance) the borders of a frame may be from the key given
 #: for it to be taken as the background of that frame
 KEY_FALLBACK_DISTANCE = 90.0
 
 
-def border_near(frame: Image.Image, key: tuple[int, int, int]) -> bool:
-    """True when the borders of a frame are about the colour `key`."""
+def border_colour(frame: Image.Image) -> np.ndarray:
+    """Median colour of the borders of a frame."""
     rgb = np.asarray(frame.convert("RGB")).astype(np.float32)
     border = np.concatenate(
         [
@@ -210,8 +213,40 @@ def border_near(frame: Image.Image, key: tuple[int, int, int]) -> bool:
             rgb[:, -4:].reshape(-1, 3),
         ]
     )
-    median = np.median(border, axis=0)
-    return float(np.linalg.norm(median - np.asarray(key))) <= KEY_FALLBACK_DISTANCE
+    return np.median(border, axis=0)
+
+
+def border_near(frame: Image.Image, key: tuple[int, int, int]) -> bool:
+    """True when the borders of a frame are about the colour `key`."""
+    distance = np.linalg.norm(border_colour(frame) - np.asarray(key))
+    return float(distance) <= KEY_FALLBACK_DISTANCE
+
+
+def clip_key(
+    frame: Image.Image, fallback: tuple[int, int, int] | None
+) -> tuple[int, int, int] | None:
+    """The key colour of a clip, read on its first frame.
+
+    A flat vivid border first (`detect_key`), then the key given when the
+    borders are about it, then the borders themselves when they are of the
+    same family (both greener, or both pinker, than the rest): a coral moving
+    widely in a generated clip reaches the edges, and the background drifts
+    away from the picture it started from. None when nothing fits.
+    """
+    key = detect_key(frame)
+    if key is not None or fallback is None:
+        return key
+    if border_near(frame, fallback):
+        return fallback
+    colour = border_colour(frame)
+    green = int(np.argmax(colour)) == 1
+    if colour.max() - colour.min() < MIN_KEY_CHROMA or green != (
+        fallback[1] > max(fallback[0], fallback[2])
+    ):
+        return None
+    found = (int(colour[0]), int(colour[1]), int(colour[2]))
+    print(f"borders {found} taken as the background (key given {fallback})")
+    return found
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -250,11 +285,10 @@ def main(argv: list[str] | None = None) -> int:
     keyed: dict[str, list[np.ndarray]] = {}
     for name, (source, span, step) in sources.items():
         frames = read_frames(source, span, step)
-        key = detect_key(frames[0])
-        if key is None and fallback is not None and border_near(frames[0], fallback):
-            key = fallback
+        key = clip_key(frames[0], fallback)
         if key is None:
-            raise SystemExit(f"{source}: no key colour on the borders")
+            colour = tuple(int(v) for v in border_colour(frames[0]))
+            raise SystemExit(f"{source}: no key colour on the borders {colour}")
         # The generated background drifts a little from frame to frame:
         # each frame is keyed on its own borders, on the first key if unclear
         keyed[name] = [

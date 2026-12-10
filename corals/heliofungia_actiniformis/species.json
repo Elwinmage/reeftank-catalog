@@ -2,7 +2,7 @@
   "kind": "coral",
   "frame": [
     256,
-    180
+    172
   ],
   "columns": 9,
   "clips": {
@@ -60,6 +60,6 @@
   "source": {
     "type": "ai-generated",
     "model": "wan2.1-vace-14b",
-    "date": "2026-12-09"
+    "date": "2026-12-10"
   }
 }

@@ -139,3 +139,28 @@ def test_limit_and_a_comfy_out_of_reach(
     out = capsys.readouterr().out
     assert "stopped on xenia" in out
     assert "zoanthus" not in out  # beyond the limit
+
+
+def test_a_species_can_have_its_own_strength() -> None:
+    spec = {"strength": 0.9, "species_strength": {"xenia": {"day": 0.6}}}
+    assert wan.clip_strength(spec, "xenia", "day") == 0.6
+    assert wan.clip_strength(spec, "xenia", "close") == 0.9
+    assert wan.clip_strength(spec, "zoanthus", "day") == 0.9
+    assert wan.clip_strength({}) == 1.0
+    # a clip of its own, under the species
+    spec["clips"] = {"day": {"strength": 0.7}}
+    assert wan.clip_strength(spec, "zoanthus", "day") == 0.7
+    assert wan.clip_strength(spec, "xenia", "day") == 0.6
+    assert wan.clip_strength(spec, "zoanthus", "close") == 0.9
+
+
+def test_the_coral_day_clip_is_free_to_move() -> None:
+    spec = wan.load_spec(wan.PROMPT_FILES["corals"])
+    assert wan.clip_strength(spec, "xenia", "day") < 1.0
+    assert wan.clip_strength(spec, "xenia", "close") == 1.0  # it must close
+
+
+def test_an_accepted_coral_named_is_made_again(catalog: Path) -> None:
+    """`done` is in the catalog: left alone, unless asked by `--only`."""
+    assert "done" not in {p.name for p in wan.coral_targets(catalog)}
+    assert [p.name for p in wan.coral_targets(catalog, ["done"])] == ["done"]

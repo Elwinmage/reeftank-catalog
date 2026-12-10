@@ -319,13 +319,15 @@ def coral_targets(root: Path, only: list[str] | None = None) -> list[Path]:
     """The corals described in `prompts/corals/` and not in the catalog yet.
 
     A coral made of Wan clips is a real animation (its atlas is the shade and
-    the mask of the clips), so the ones the catalog has are left alone.
+    the mask of the clips), so the ones the catalog has are left alone, unless
+    named by `only`: a coral accepted then `redo`ne is made again.
     """
+    if only:
+        return [root / "corals" / i for i in coral_seeds(root) if i in only]
     return [
         root / "corals" / entry_id
         for entry_id in coral_seeds(root)
-        if (not only or entry_id in only)
-        and not is_real_animation(read_descriptor(root / "corals" / entry_id))
+        if not is_real_animation(read_descriptor(root / "corals" / entry_id))
     ]
 
 
@@ -363,15 +365,22 @@ def reference_background(folder: Path) -> tuple[str, tuple[int, int, int]]:
     return photo_key(rgb) or nearest_key(rgb), (colour[0], colour[1], colour[2])
 
 
-def clip_strength(spec: dict[str, Any]) -> float:
+def clip_strength(
+    spec: dict[str, Any], entry_id: str | None = None, clip: str | None = None
+) -> float:
     """How closely the model has to follow the two reference frames, 0 to 1.
 
     A control model (VACE) told to follow them exactly has only one cheap way to
     reach the same pose it started from: barely move. Lowering this gives the
     prompt room, which the fish do not need (they undulate, a small motion) but
-    the walking invertebrates do.
+    the walking invertebrates do. A clip can have its own (a coral `day`, which
+    starts and ends on the same picture), and a species its own per clip
+    (`species_strength`), which wins.
     """
-    return float(spec.get("strength", 1.0))
+    own = spec.get("species_strength", {}).get(entry_id or "", {}).get(clip or "")
+    if own is None:
+        own = spec.get("clips", {}).get(clip or "", {}).get("strength")
+    return float(own if own is not None else spec.get("strength", 1.0))
 
 
 def duration_of(spec: dict[str, Any], clip: str) -> float | int:
@@ -870,7 +879,7 @@ def make_clip(
         "HEIGHT": height,
         "LENGTH": int(spec["clips"][clip]["frames"]),
         "DURATION": duration_of(spec, clip),
-        "STRENGTH": clip_strength(spec),
+        "STRENGTH": clip_strength(spec, entry_id, clip),
         "PREFIX": f"reeftank/{entry_id}_{clip}",
     }
     release(base)  # the card is free when the models of this clip are loaded
