@@ -249,3 +249,34 @@ def test_the_picture_column_keeps_its_width() -> None:
     desc = {"id": "x", "_kind": "fish", "_preview": "", "behavior": {"profile": "x"}}
     header = make_readme.species_table([desc], "en", "fish").splitlines()[0]
     assert header.startswith("| " + make_readme.COLUMN_SPACER + " |")
+
+
+def test_a_summary_and_folded_lists(tmp_path: Path) -> None:
+    root = catalog(tmp_path)
+    english = root / "README.md"
+    english.write_text(
+        english.read_text(encoding="utf-8")
+        + "\n```\n## not a heading\n```\n"
+        + f"{make_readme.ECO_BEGIN}\n## Related projects\n{make_readme.ECO_END}\n",
+        encoding="utf-8",
+    )
+    assert make_readme.main(["--root", str(root)]) == 0
+    text = english.read_text(encoding="utf-8")
+    assert (
+        "**On this page**: [How it works](#how-it-works) · [Fish](#fish) · "
+        "[Corals](#corals) · [Plants](#plants) · [Invertebrates](#invertebrates) · "
+        "[Contents](#contents)\n"
+    ) in text
+    assert '<a id="corals"></a>\n\n## Corals (1)' in text
+    assert "<details>\n<summary>Show the 1 species</summary>\n\n| " in text
+    # a kind without species: no list to fold
+    assert "<summary>Show the 0 species</summary>" not in text
+    french = (root / "README.fr.md").read_text(encoding="utf-8")
+    assert "**Sommaire** : [Comment ça marche](#comment-ça-marche)" in french
+    assert "<summary>Afficher les 1 espèces</summary>" in french
+
+
+def test_slug_of_a_heading() -> None:
+    assert make_readme.slug("Release format") == "release-format"
+    assert make_readme.slug("1. Generate the clips") == "1-generate-the-clips"
+    assert make_readme.slug("Projets liés") == "projets-liés"

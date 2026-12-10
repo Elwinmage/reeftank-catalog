@@ -23,6 +23,8 @@ Fisch-, Korallen-, Pflanzen- und Wirbellosenarten für die Aquariumansicht von [
 
 Die Integration lädt die Releases dieses Repositorys herunter und hält sie aktuell (`update.reeftank_catalog`, standardmäßig automatisch): in Home Assistant ist nichts zu tun.
 
+**Inhalt**: [So funktioniert es](#so-funktioniert-es) · [Fische](#fish) · [Korallen](#corals) · [Pflanzen](#plants) · [Wirbellose](#invertebrates)
+
 ## So funktioniert es
 
 Jeder Fisch besteht aus einem Bilderbogen (ein WebP-Atlas) und einem Deskriptor mit seinen Clips: *schwimmen*, *ruhen* und *wenden*. Die Karte spielt sie nacheinander ab und spiegelt die Wende, damit der Fisch auf demselben Weg zurückkehrt. Hier das Schwimmen, die Wende und die Rückwende zweier Arten:
@@ -31,9 +33,14 @@ Eine Art ohne Videos erhält einen einfacheren Atlas aus einem einzigen Foto (*L
 
 <table><tr><th></th><th><sub>Kaiser-Kaiserfisch</sub></th><th><sub>Clownfisch</sub></th></tr><tr><td><sub>HD (Videos)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish.webp" width="288" alt="Kaiser-Kaiserfisch — HD (Videos)"/></td><td align="center"><img src="docs/img/demo-clownfish.webp" width="288" alt="Clownfisch — HD (Videos)"/></td></tr><tr><td><sub>LD (ein Foto)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish-ld.webp" width="288" alt="Kaiser-Kaiserfisch — LD (ein Foto)"/></td><td align="center"><img src="docs/img/demo-clownfish-ld.webp" width="288" alt="Clownfisch — LD (ein Foto)"/></td></tr></table>
 
+<a id="fish"></a>
+
 ## Fische (102)
 
 **HD**: eine echte Animation aus Videos. Die anderen haben eine einfache Animation aus einem Foto oder den generischen Fisch.
+
+<details>
+<summary>Die 102 Arten anzeigen</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Wissenschaftlicher Name</sub> | <sub>Wasser</sub> | <sub>Größe</sub> | <sub>Verhalten</sub> | HD |
 |---|---|---|---|---|---|---|
@@ -140,7 +147,14 @@ Eine Art ohne Videos erhält einen einfacheren Atlas aus einem einzigen Foto (*L
 | <img src="docs/thumbs/fish/centropyge_bicolor.webp" width="140" alt=""> | <sub>Zweifarben-Zwergkaiserfisch<br><code>centropyge&#95;<wbr>bicolor</code></sub> | <sub>*Centropyge bicolor*</sub> | <sub>Meerwasser</sub> | <sub>10–15 cm</sub> | <sub>Bleibt an Ort und Stelle · schwebt nachts im Wasser</sub> | ✔ |
 | <img src="docs/thumbs/fish/trichogaster_lalius.webp" width="140" alt=""> | <sub>Zwergfadenfisch<br><code>trichogaster&#95;<wbr>lalius</code></sub> | <sub>*Trichogaster lalius*</sub> | <sub>Süßwasser</sub> | <sub>5–8 cm</sub> | <sub>Freiwasserschwimmer · versteckt sich nachts</sub> | ✔ |
 
+</details>
+
+<a id="corals"></a>
+
 ## Korallen (8)
+
+<details>
+<summary>Die 8 Arten anzeigen</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Wissenschaftlicher Name</sub> | <sub>Wasser</sub> | <sub>Größe</sub> |
 |---|---|---|---|---|
@@ -153,7 +167,14 @@ Eine Art ohne Videos erhält einen einfacheren Atlas aus einem einzigen Foto (*L
 | <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Pilzlederkoralle<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Meerwasser</sub> | <sub>15–50 cm</sub> |
 | <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Pumpende Xenia<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Meerwasser</sub> | <sub>10–30 cm</sub> |
 
+</details>
+
+<a id="plants"></a>
+
 ## Pflanzen (29)
+
+<details>
+<summary>Die 29 Arten anzeigen</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Wissenschaftlicher Name</sub> | <sub>Wasser</sub> | <sub>Größe</sub> | <sub>Zone</sub> |
 |---|---|---|---|---|---|
@@ -187,7 +208,14 @@ Eine Art ohne Videos erhält einen einfacheren Atlas aus einem einzigen Foto (*L
 | <img src="docs/thumbs/plants/sagittaria_subulata.webp" width="140" alt=""> | <sub>Zwerg-Pfeilkraut<br><code>sagittaria&#95;<wbr>subulata</code></sub> | <sub>*Sagittaria subulata*</sub> | <sub>Süßwasser</sub> | <sub>10–30 cm</sub> | <sub>Vordergrund</sub> |
 | <img src="docs/thumbs/plants/cryptocoryne_parva.webp" width="140" alt=""> | <sub>Zwerg-Wasserkelch<br><code>cryptocoryne&#95;<wbr>parva</code></sub> | <sub>*Cryptocoryne parva*</sub> | <sub>Süßwasser</sub> | <sub>5–8 cm</sub> | <sub>Vordergrund</sub> |
 
+</details>
+
+<a id="invertebrates"></a>
+
 ## Wirbellose (33)
+
+<details>
+<summary>Die 33 Arten anzeigen</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Wissenschaftlicher Name</sub> | <sub>Wasser</sub> | <sub>Größe</sub> | <sub>Rolle</sub> |
 |---|---|---|---|---|---|
@@ -224,6 +252,8 @@ Eine Art ohne Videos erhält einen einfacheren Atlas aus einem einzigen Foto (*L
 | <img src="docs/thumbs/invertebrates/spirobranchus_giganteus.webp" width="140" alt=""> | <sub>Weihnachtsbaumwurm<br><code>spirobranchus&#95;<wbr>giganteus</code></sub> | <sub>*Spirobranchus giganteus*</sub> | <sub>Meerwasser</sub> | <sub>3–5 cm</sub> | <sub>Filtrierer · festsitzend</sub> |
 | <img src="docs/thumbs/invertebrates/lysmata_amboinensis.webp" width="140" alt=""> | <sub>Weißstreifen-Putzergarnele<br><code>lysmata&#95;<wbr>amboinensis</code></sub> | <sub>*Lysmata amboinensis*</sub> | <sub>Meerwasser</sub> | <sub>5–6 cm</sub> | <sub>Putzer · lebt auf dem Dekor</sub> |
 | <img src="docs/thumbs/invertebrates/neritina_natalensis.webp" width="140" alt=""> | <sub>Zebra-Rennschnecke<br><code>neritina&#95;<wbr>natalensis</code></sub> | <sub>*Neritina natalensis*</sub> | <sub>Süßwasser</sub> | <sub>2–3 cm</sub> | <sub>Algenfresser · klettert an der Scheibe</sub> |
+
+</details>
 
 Zum Hinzufügen einer Art (Erzeugen der Clips, Build, Veröffentlichung) siehe die [englische Dokumentation](README.md).
 

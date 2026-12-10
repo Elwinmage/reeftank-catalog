@@ -23,6 +23,8 @@ Fish, coral, plant and invertebrate species for the aquarium view of [ha-reef-ca
 
 The integration downloads the releases of this repository and keeps them up to date (`update.reeftank_catalog`, automatic by default): nothing to do on the Home Assistant side.
 
+**On this page**: [How it works](#how-it-works) · [Fish](#fish) · [Corals](#corals) · [Plants](#plants) · [Invertebrates](#invertebrates) · [Contents](#contents) · [Adding a species](#adding-a-species) · [Textures](#textures) · [Release format](#release-format) · [Development](#development)
+
 ## How it works
 
 Each fish is a sheet of frames (a WebP atlas) and a descriptor with its clips: *swim*, *idle* and *turn*. The card plays them one after the other, and mirrors the turn so that the fish comes back the way it came. Here is the swim, the turn and the turn back of two species:
@@ -31,9 +33,14 @@ A species without videos gets a simpler atlas made from a single photo (*LD*): t
 
 <table><tr><th></th><th><sub>Emperor angelfish</sub></th><th><sub>Clownfish</sub></th></tr><tr><td><sub>HD (videos)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish.webp" width="288" alt="Emperor angelfish — HD (videos)"/></td><td align="center"><img src="docs/img/demo-clownfish.webp" width="288" alt="Clownfish — HD (videos)"/></td></tr><tr><td><sub>LD (one photo)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish-ld.webp" width="288" alt="Emperor angelfish — LD (one photo)"/></td><td align="center"><img src="docs/img/demo-clownfish-ld.webp" width="288" alt="Clownfish — LD (one photo)"/></td></tr></table>
 
+<a id="fish"></a>
+
 ## Fish (102)
 
 **HD**: a real animation, made from videos. The others have a simple animation made from a photo, or the generic fish.
+
+<details>
+<summary>Show the 102 species</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Scientific name</sub> | <sub>Water</sub> | <sub>Size</sub> | <sub>Behaviour</sub> | HD |
 |---|---|---|---|---|---|---|
@@ -140,7 +147,14 @@ A species without videos gets a simpler atlas made from a single photo (*LD*): t
 | <img src="docs/thumbs/fish/hypancistrus_zebra.webp" width="140" alt=""> | <sub>Zebra pleco<br><code>hypancistrus&#95;<wbr>zebra</code></sub> | <sub>*Hypancistrus zebra*</sub> | <sub>Freshwater</sub> | <sub>7–10 cm</sub> | <sub>Bottom dweller · hides at night</sub> | ✔ |
 | <img src="docs/thumbs/fish/danio_rerio.webp" width="140" alt=""> | <sub>Zebrafish<br><code>danio&#95;<wbr>rerio</code></sub> | <sub>*Danio rerio*</sub> | <sub>Freshwater</sub> | <sub>4–5 cm</sub> | <sub>Shoaling · hides at night</sub> | ✔ |
 
+</details>
+
+<a id="corals"></a>
+
 ## Corals (8)
+
+<details>
+<summary>Show the 8 species</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Scientific name</sub> | <sub>Water</sub> | <sub>Size</sub> |
 |---|---|---|---|---|
@@ -153,7 +167,14 @@ A species without videos gets a simpler atlas made from a single photo (*LD*): t
 | <img src="corals/sarcophyton_glaucum/thumb.webp" width="140" alt=""> | <sub>Toadstool leather coral<br><code>sarcophyton&#95;<wbr>glaucum</code></sub> | <sub>*Sarcophyton glaucum*</sub> | <sub>Marine</sub> | <sub>15–50 cm</sub> |
 | <img src="corals/euphyllia_glabrescens/thumb.webp" width="140" alt=""> | <sub>Torch coral<br><code>euphyllia&#95;<wbr>glabrescens</code></sub> | <sub>*Euphyllia glabrescens*</sub> | <sub>Marine</sub> | <sub>10–30 cm</sub> |
 
+</details>
+
+<a id="plants"></a>
+
 ## Plants (29)
+
+<details>
+<summary>Show the 29 species</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Scientific name</sub> | <sub>Water</sub> | <sub>Size</sub> | <sub>Zone</sub> |
 |---|---|---|---|---|---|
@@ -187,7 +208,14 @@ A species without videos gets a simpler atlas made from a single photo (*LD*): t
 | <img src="docs/thumbs/plants/pistia_stratiotes.webp" width="140" alt=""> | <sub>Water lettuce<br><code>pistia&#95;<wbr>stratiotes</code></sub> | <sub>*Pistia stratiotes*</sub> | <sub>Freshwater</sub> | <sub>5–15 cm</sub> | <sub>Floating</sub> |
 | <img src="docs/thumbs/plants/cryptocoryne_wendtii.webp" width="140" alt=""> | <sub>Wendt's cryptocoryne<br><code>cryptocoryne&#95;<wbr>wendtii</code></sub> | <sub>*Cryptocoryne wendtii*</sub> | <sub>Freshwater</sub> | <sub>10–20 cm</sub> | <sub>Midground</sub> |
 
+</details>
+
+<a id="invertebrates"></a>
+
 ## Invertebrates (33)
+
+<details>
+<summary>Show the 33 species</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Name</sub> | <sub>Scientific name</sub> | <sub>Water</sub> | <sub>Size</sub> | <sub>Role</sub> |
 |---|---|---|---|---|---|
@@ -224,6 +252,8 @@ A species without videos gets a simpler atlas made from a single photo (*LD*): t
 | <img src="docs/thumbs/invertebrates/tectus_fenestratus.webp" width="140" alt=""> | <sub>Trochus snail<br><code>tectus&#95;<wbr>fenestratus</code></sub> | <sub>*Tectus fenestratus*</sub> | <sub>Marine</sub> | <sub>4–6 cm</sub> | <sub>Algae eater · lives on the decor</sub> |
 | <img src="docs/thumbs/invertebrates/turbo_fluctuosus.webp" width="140" alt=""> | <sub>Turbo snail<br><code>turbo&#95;<wbr>fluctuosus</code></sub> | <sub>*Turbo fluctuosus*</sub> | <sub>Marine</sub> | <sub>4–8 cm</sub> | <sub>Algae eater · climbs the glass</sub> |
 | <img src="docs/thumbs/invertebrates/neritina_natalensis.webp" width="140" alt=""> | <sub>Zebra nerite<br><code>neritina&#95;<wbr>natalensis</code></sub> | <sub>*Neritina natalensis*</sub> | <sub>Freshwater</sub> | <sub>2–3 cm</sub> | <sub>Algae eater · climbs the glass</sub> |
+
+</details>
 
 Species assets are under **CC BY 4.0**, scripts under MIT: see [LICENSE.md](LICENSE.md).
 

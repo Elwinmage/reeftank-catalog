@@ -23,6 +23,8 @@ Espécies de peixes, corais, plantas e invertebrados para a vista de aquário do
 
 A integração descarrega as versões publicadas deste repositório e mantém-nas atualizadas (`update.reeftank_catalog`, automático por predefinição): nada a fazer no Home Assistant.
 
+**Índice**: [Como funciona](#como-funciona) · [Peixes](#fish) · [Corais](#corals) · [Plantas](#plants) · [Invertebrados](#invertebrates)
+
 ## Como funciona
 
 Cada peixe é uma folha de imagens (um atlas WebP) e um descritor com os seus clipes: *nadar*, *parado* e *meia-volta*. O cartão encadeia-os e espelha a meia-volta para que o peixe regresse pelo mesmo caminho. Eis o nado, a meia-volta e o regresso de duas espécies:
@@ -31,9 +33,14 @@ Uma espécie sem vídeos tem um atlas mais simples feito a partir de uma só fot
 
 <table><tr><th></th><th><sub>Peixe-anjo imperador</sub></th><th><sub>Peixe-palhaço</sub></th></tr><tr><td><sub>HD (vídeos)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish.webp" width="288" alt="Peixe-anjo imperador — HD (vídeos)"/></td><td align="center"><img src="docs/img/demo-clownfish.webp" width="288" alt="Peixe-palhaço — HD (vídeos)"/></td></tr><tr><td><sub>LD (uma foto)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish-ld.webp" width="288" alt="Peixe-anjo imperador — LD (uma foto)"/></td><td align="center"><img src="docs/img/demo-clownfish-ld.webp" width="288" alt="Peixe-palhaço — LD (uma foto)"/></td></tr></table>
 
+<a id="fish"></a>
+
 ## Peixes (102)
 
 **HD**: uma animação real, feita a partir de vídeos. Os outros têm uma animação simples feita a partir de uma foto, ou o peixe genérico.
+
+<details>
+<summary>Mostrar as 102 espécies</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome científico</sub> | <sub>Água</sub> | <sub>Tamanho</sub> | <sub>Comportamento</sub> | HD |
 |---|---|---|---|---|---|---|
@@ -140,7 +147,14 @@ Uma espécie sem vídeos tem um atlas mais simples feito a partir de uma só fot
 | <img src="docs/thumbs/fish/gymnocorymbus_ternetzi.webp" width="140" alt=""> | <sub>Tetra-preto<br><code>gymnocorymbus&#95;<wbr>ternetzi</code></sub> | <sub>*Gymnocorymbus ternetzi*</sub> | <sub>Água doce</sub> | <sub>5–6 cm</sub> | <sub>Em cardume · esconde-se à noite</sub> | ✔ |
 | <img src="docs/thumbs/fish/hyphessobrycon_eques.webp" width="140" alt=""> | <sub>Tetra-serpae<br><code>hyphessobrycon&#95;<wbr>eques</code></sub> | <sub>*Hyphessobrycon eques*</sub> | <sub>Água doce</sub> | <sub>3–4.5 cm</sub> | <sub>Em cardume · esconde-se à noite</sub> | ✔ |
 
+</details>
+
+<a id="corals"></a>
+
 ## Corais (8)
+
+<details>
+<summary>Mostrar as 8 espécies</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome científico</sub> | <sub>Água</sub> | <sub>Tamanho</sub> |
 |---|---|---|---|---|
@@ -153,7 +167,14 @@ Uma espécie sem vídeos tem um atlas mais simples feito a partir de uma só fot
 | <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Xénia pulsante<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Marinho</sub> | <sub>10–30 cm</sub> |
 | <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoantídeos<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Marinho</sub> | <sub>5–20 cm</sub> |
 
+</details>
+
+<a id="plants"></a>
+
 ## Plantas (29)
+
+<details>
+<summary>Mostrar as 29 espécies</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome científico</sub> | <sub>Água</sub> | <sub>Tamanho</sub> | <sub>Zona</sub> |
 |---|---|---|---|---|---|
@@ -187,7 +208,14 @@ Uma espécie sem vídeos tem um atlas mais simples feito a partir de uma só fot
 | <img src="docs/thumbs/plants/staurogyne_repens.webp" width="140" alt=""> | <sub>Staurogyne<br><code>staurogyne&#95;<wbr>repens</code></sub> | <sub>*Staurogyne repens*</sub> | <sub>Água doce</sub> | <sub>5–10 cm</sub> | <sub>Primeiro plano</sub> |
 | <img src="docs/thumbs/plants/vallisneria_spiralis.webp" width="140" alt=""> | <sub>Vallisneria<br><code>vallisneria&#95;<wbr>spiralis</code></sub> | <sub>*Vallisneria spiralis*</sub> | <sub>Água doce, Salobra</sub> | <sub>30–60 cm</sub> | <sub>Fundo</sub> |
 
+</details>
+
+<a id="invertebrates"></a>
+
 ## Invertebrados (33)
+
+<details>
+<summary>Mostrar as 33 espécies</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome científico</sub> | <sub>Água</sub> | <sub>Tamanho</sub> | <sub>Função</sub> |
 |---|---|---|---|---|---|
@@ -224,6 +252,8 @@ Uma espécie sem vídeos tem um atlas mais simples feito a partir de uma só fot
 | <img src="docs/thumbs/invertebrates/planorbella_duryi.webp" width="140" alt=""> | <sub>Planorbídeo<br><code>planorbella&#95;<wbr>duryi</code></sub> | <sub>*Planorbella duryi*</sub> | <sub>Água doce</sub> | <sub>2–3 cm</sub> | <sub>Detritívoro · trepa no vidro</sub> |
 | <img src="docs/thumbs/invertebrates/spirobranchus_giganteus.webp" width="140" alt=""> | <sub>Verme árvore-de-natal<br><code>spirobranchus&#95;<wbr>giganteus</code></sub> | <sub>*Spirobranchus giganteus*</sub> | <sub>Marinho</sub> | <sub>3–5 cm</sub> | <sub>Filtrador · séssil</sub> |
 | <img src="docs/thumbs/invertebrates/sabellastarte.webp" width="140" alt=""> | <sub>Verme-espanador<br><code>sabellastarte</code></sub> | <sub>*Sabellastarte sp.*</sub> | <sub>Marinho</sub> | <sub>5–10 cm</sub> | <sub>Filtrador · séssil</sub> |
+
+</details>
 
 Para adicionar uma espécie (geração dos clips, construção, publicação), ver a [documentação em inglês](README.md).
 

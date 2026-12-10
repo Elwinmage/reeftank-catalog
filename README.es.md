@@ -23,6 +23,8 @@ Especies de peces, corales, plantas e invertebrados para la vista de acuario de 
 
 La integración descarga las versiones publicadas de este repositorio y las mantiene al día (`update.reeftank_catalog`, automático por defecto): nada que hacer en Home Assistant.
 
+**Índice**: [Cómo funciona](#cómo-funciona) · [Peces](#fish) · [Corales](#corals) · [Plantas](#plants) · [Invertebrados](#invertebrates)
+
 ## Cómo funciona
 
 Cada pez es una hoja de imágenes (un atlas WebP) y un descriptor con sus clips: *nadar*, *quieto* y *giro*. La tarjeta los encadena y refleja el giro para que el pez vuelva por donde vino. Aquí están el nado, el giro y la vuelta de dos especies:
@@ -31,9 +33,14 @@ Una especie sin vídeos tiene un atlas más sencillo hecho a partir de una sola 
 
 <table><tr><th></th><th><sub>Pez ángel emperador</sub></th><th><sub>Pez payaso</sub></th></tr><tr><td><sub>HD (vídeos)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish.webp" width="288" alt="Pez ángel emperador — HD (vídeos)"/></td><td align="center"><img src="docs/img/demo-clownfish.webp" width="288" alt="Pez payaso — HD (vídeos)"/></td></tr><tr><td><sub>LD (una foto)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish-ld.webp" width="288" alt="Pez ángel emperador — LD (una foto)"/></td><td align="center"><img src="docs/img/demo-clownfish-ld.webp" width="288" alt="Pez payaso — LD (una foto)"/></td></tr></table>
 
+<a id="fish"></a>
+
 ## Peces (102)
 
 **HD**: una animación real, hecha a partir de vídeos. Los demás tienen una animación simple hecha a partir de una foto, o el pez genérico.
+
+<details>
+<summary>Mostrar las 102 especies</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nombre</sub> | <sub>Nombre científico</sub> | <sub>Agua</sub> | <sub>Tamaño</sub> | <sub>Comportamiento</sub> | HD |
 |---|---|---|---|---|---|---|
@@ -140,7 +147,14 @@ Una especie sin vídeos tiene un atlas más sencillo hecho a partir de una sola 
 | <img src="docs/thumbs/fish/paracheirodon_innesi.webp" width="140" alt=""> | <sub>Tetra neón<br><code>paracheirodon&#95;<wbr>innesi</code></sub> | <sub>*Paracheirodon innesi*</sub> | <sub>Agua dulce</sub> | <sub>3–4 cm</sub> | <sub>En cardumen · se esconde de noche</sub> | ✔ |
 | <img src="docs/thumbs/fish/hyphessobrycon_eques.webp" width="140" alt=""> | <sub>Tetra serpae<br><code>hyphessobrycon&#95;<wbr>eques</code></sub> | <sub>*Hyphessobrycon eques*</sub> | <sub>Agua dulce</sub> | <sub>3–4.5 cm</sub> | <sub>En cardumen · se esconde de noche</sub> | ✔ |
 
+</details>
+
+<a id="corals"></a>
+
 ## Corales (8)
+
+<details>
+<summary>Mostrar las 8 especies</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nombre</sub> | <sub>Nombre científico</sub> | <sub>Agua</sub> | <sub>Tamaño</sub> |
 |---|---|---|---|---|
@@ -153,7 +167,14 @@ Una especie sin vídeos tiene un atlas más sencillo hecho a partir de una sola 
 | <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Xenia pulsante<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
 | <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoantus<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Marino</sub> | <sub>5–20 cm</sub> |
 
+</details>
+
+<a id="plants"></a>
+
 ## Plantas (29)
+
+<details>
+<summary>Mostrar las 29 especies</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nombre</sub> | <sub>Nombre científico</sub> | <sub>Agua</sub> | <sub>Tamaño</sub> | <sub>Zona</sub> |
 |---|---|---|---|---|---|
@@ -187,7 +208,14 @@ Una especie sin vídeos tiene un atlas más sencillo hecho a partir de una sola 
 | <img src="docs/thumbs/plants/staurogyne_repens.webp" width="140" alt=""> | <sub>Staurogyne<br><code>staurogyne&#95;<wbr>repens</code></sub> | <sub>*Staurogyne repens*</sub> | <sub>Agua dulce</sub> | <sub>5–10 cm</sub> | <sub>Primer plano</sub> |
 | <img src="docs/thumbs/plants/vallisneria_spiralis.webp" width="140" alt=""> | <sub>Vallisneria<br><code>vallisneria&#95;<wbr>spiralis</code></sub> | <sub>*Vallisneria spiralis*</sub> | <sub>Agua dulce, Salobre</sub> | <sub>30–60 cm</sub> | <sub>Fondo</sub> |
 
+</details>
+
+<a id="invertebrates"></a>
+
 ## Invertebrados (33)
+
+<details>
+<summary>Mostrar las 33 especies</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nombre</sub> | <sub>Nombre científico</sub> | <sub>Agua</sub> | <sub>Tamaño</sub> | <sub>Función</sub> |
 |---|---|---|---|---|---|
@@ -224,6 +252,8 @@ Una especie sin vídeos tiene un atlas más sencillo hecho a partir de una sola 
 | <img src="docs/thumbs/invertebrates/sabellastarte.webp" width="140" alt=""> | <sub>Gusano plumero<br><code>sabellastarte</code></sub> | <sub>*Sabellastarte sp.*</sub> | <sub>Marino</sub> | <sub>5–10 cm</sub> | <sub>Filtrador · sésil</sub> |
 | <img src="docs/thumbs/invertebrates/spirobranchus_giganteus.webp" width="140" alt=""> | <sub>Gusano árbol de Navidad<br><code>spirobranchus&#95;<wbr>giganteus</code></sub> | <sub>*Spirobranchus giganteus*</sub> | <sub>Marino</sub> | <sub>3–5 cm</sub> | <sub>Filtrador · sésil</sub> |
 | <img src="docs/thumbs/invertebrates/holothuria.webp" width="140" alt=""> | <sub>Pepino de mar<br><code>holothuria</code></sub> | <sub>*Holothuria sp.*</sub> | <sub>Marino</sub> | <sub>15–30 cm</sub> | <sub>Detritívoro · se desplaza por el fondo</sub> |
+
+</details>
 
 Para añadir una especie (generación de los clips, construcción, publicación), ver la [documentación en inglés](README.md).
 

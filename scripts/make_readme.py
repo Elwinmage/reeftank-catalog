@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -1060,8 +1061,83 @@ def elwintech_line(lang: str) -> str:
     return f"{logo} {ELWINTECH_LINES[lang].format(url=url)}"
 
 
-def block(species: dict[str, list[dict[str, Any]]], lang: str) -> str:
-    """Generated part of a README, markers included."""
+#: Title of the summary line, by language
+SUMMARY = {
+    "en": "On this page",
+    "fr": "Sommaire",
+    "de": "Inhalt",
+    "es": "Índice",
+    "it": "Indice",
+    "nl": "Inhoud",
+    "pl": "Spis treści",
+    "pt": "Índice",
+}
+#: Label of a folded species list, by language ({n}: how many)
+SHOW_LIST = {
+    "en": "Show the {n} species",
+    "fr": "Afficher les {n} espèces",
+    "de": "Die {n} Arten anzeigen",
+    "es": "Mostrar las {n} especies",
+    "it": "Mostra le {n} specie",
+    "nl": "De {n} soorten tonen",
+    "pl": "Pokaż gatunki ({n})",
+    "pt": "Mostrar as {n} espécies",
+}
+
+
+def slug(title: str) -> str:
+    """The anchor GitHub gives a heading: lower case, no punctuation, dashes."""
+    text = re.sub(r"[^\w\- ]", "", title.strip().lower())
+    return text.replace(" ", "-")
+
+
+def headings(markdown: str) -> list[str]:
+    """The `## ` headings of a piece of Markdown, outside code blocks.
+
+    The "Related projects" block is left out: gen_ecosystem.py of another
+    repository fills it, and a summary that followed it would make the
+    READMEs out of date each time it does.
+    """
+    start, end = markdown.find(ECO_BEGIN), markdown.find(ECO_END)
+    if 0 <= start < end:
+        markdown = markdown[:start] + markdown[end + len(ECO_END) :]
+    found, fenced = [], False
+    for line in markdown.splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        elif not fenced and line.startswith("## "):
+            found.append(line[3:].strip())
+    return found
+
+
+def summary(lang: str, after: list[str]) -> str:
+    """One line of links: how it works, each kind of species, then `after`.
+
+    The species sections carry their own anchor (`#fish`...): the heading
+    holds the count, which changes with every species added.
+    """
+    texts = TEXTS[lang]
+    links = [f"[{DEMO[lang][0]}](#{slug(DEMO[lang][0])})"]
+    links += [f"[{texts[kind]}](#{kind})" for kind in KINDS]
+    links += [f"[{title}](#{slug(title)})" for title in after]
+    colon = " :" if lang == "fr" else ":"  # French puts a space before it
+    return f"**{SUMMARY[lang]}**{colon} " + " · ".join(links)
+
+
+def folded(table: str, count: int, lang: str) -> str:
+    """A species table folded under a line to click (GitHub `details`)."""
+    label = SHOW_LIST[lang].format(n=count)
+    return f"<details>\n<summary>{label}</summary>\n\n{table}\n\n</details>"
+
+
+def block(
+    species: dict[str, list[dict[str, Any]]], lang: str, after: list[str] | None = None
+) -> str:
+    """Generated part of a README, markers included.
+
+    `after`: the headings that follow the block (the hand written English
+    documentation, the related projects), listed at the end of the summary.
+    """
     texts = TEXTS[lang]
     parts = [
         BEGIN,
@@ -1070,14 +1146,16 @@ def block(species: dict[str, list[dict[str, Any]]], lang: str) -> str:
         BADGES,
         language_bar(lang),
         texts["intro"],
+        summary(lang, after or []),
         demo(lang),
     ]
     for kind in KINDS:
         entries = species.get(kind, [])
-        parts.append(f"## {texts[kind]} ({len(entries)})")
+        parts.append(f'<a id="{kind}"></a>\n\n## {texts[kind]} ({len(entries)})')
         if kind == "fish" and entries:
             parts.append(HD_NOTE[lang])
-        parts.append(species_table(entries, lang, kind))
+        table = species_table(entries, lang, kind)
+        parts.append(folded(table, len(entries), lang) if entries else table)
     if texts["docs"]:
         parts.append(texts["docs"])
     parts.append(texts["license"])
@@ -1095,8 +1173,9 @@ def render(root: Path) -> dict[str, str]:
         raise SystemExit(
             f"{english.name}: no generated block, add the lines\n{BEGIN}\n{END}"
         )
+    tail = current[end + len(END) :]
     files = {
-        english.name: current[:start] + block(species, "en") + current[end + len(END) :]
+        english.name: current[:start] + block(species, "en", headings(tail)) + tail
     }
     for lang in LANGUAGES:
         if lang != "en":

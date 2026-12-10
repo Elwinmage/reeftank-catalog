@@ -23,6 +23,8 @@ Specie di pesci, coralli, piante e invertebrati per la vista acquario di [ha-ree
 
 L'integrazione scarica le release di questo repository e le mantiene aggiornate (`update.reeftank_catalog`, automatico per impostazione predefinita): nulla da fare in Home Assistant.
 
+**Indice**: [Come funziona](#come-funziona) · [Pesci](#fish) · [Coralli](#corals) · [Piante](#plants) · [Invertebrati](#invertebrates)
+
 ## Come funziona
 
 Ogni pesce è un foglio di immagini (un atlante WebP) e un descrittore con le sue clip: *nuoto*, *fermo* e *virata*. La scheda le concatena e specchia la virata perché il pesce torni da dove è venuto. Ecco il nuoto, la virata e il ritorno di due specie:
@@ -31,9 +33,14 @@ Una specie senza video ha un atlante più semplice ricavato da una sola foto (*L
 
 <table><tr><th></th><th><sub>Pesce angelo imperatore</sub></th><th><sub>Pesce pagliaccio</sub></th></tr><tr><td><sub>HD (video)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish.webp" width="288" alt="Pesce angelo imperatore — HD (video)"/></td><td align="center"><img src="docs/img/demo-clownfish.webp" width="288" alt="Pesce pagliaccio — HD (video)"/></td></tr><tr><td><sub>LD (una foto)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish-ld.webp" width="288" alt="Pesce angelo imperatore — LD (una foto)"/></td><td align="center"><img src="docs/img/demo-clownfish-ld.webp" width="288" alt="Pesce pagliaccio — LD (una foto)"/></td></tr></table>
 
+<a id="fish"></a>
+
 ## Pesci (102)
 
 **HD**: un'animazione reale, fatta da video. Gli altri hanno un'animazione semplice fatta da una foto, o il pesce generico.
+
+<details>
+<summary>Mostra le 102 specie</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome scientifico</sub> | <sub>Acqua</sub> | <sub>Taglia</sub> | <sub>Comportamento</sub> | HD |
 |---|---|---|---|---|---|---|
@@ -140,7 +147,14 @@ Una specie senza video ha un atlante più semplice ricavato da una sola foto (*L
 | <img src="docs/thumbs/fish/hyphessobrycon_eques.webp" width="140" alt=""> | <sub>Tetra serpae<br><code>hyphessobrycon&#95;<wbr>eques</code></sub> | <sub>*Hyphessobrycon eques*</sub> | <sub>Acqua dolce</sub> | <sub>3–4.5 cm</sub> | <sub>In banco · si nasconde di notte</sub> | ✔ |
 | <img src="docs/thumbs/fish/hemigrammus_bleheri.webp" width="140" alt=""> | <sub>Tetra testa rossa<br><code>hemigrammus&#95;<wbr>bleheri</code></sub> | <sub>*Hemigrammus bleheri*</sub> | <sub>Acqua dolce</sub> | <sub>4–5 cm</sub> | <sub>In banco · si nasconde di notte</sub> | ✔ |
 
+</details>
+
+<a id="corals"></a>
+
 ## Coralli (8)
+
+<details>
+<summary>Mostra le 8 specie</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome scientifico</sub> | <sub>Acqua</sub> | <sub>Taglia</sub> |
 |---|---|---|---|---|
@@ -153,7 +167,14 @@ Una specie senza video ha un atlante più semplice ricavato da una sola foto (*L
 | <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Xenia pulsante<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Marino</sub> | <sub>10–30 cm</sub> |
 | <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoantidi<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Marino</sub> | <sub>5–20 cm</sub> |
 
+</details>
+
+<a id="plants"></a>
+
 ## Piante (29)
+
+<details>
+<summary>Mostra le 29 specie</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome scientifico</sub> | <sub>Acqua</sub> | <sub>Taglia</sub> | <sub>Zona</sub> |
 |---|---|---|---|---|---|
@@ -187,7 +208,14 @@ Una specie senza video ha un atlante più semplice ricavato da una sola foto (*L
 | <img src="docs/thumbs/plants/staurogyne_repens.webp" width="140" alt=""> | <sub>Staurogyne<br><code>staurogyne&#95;<wbr>repens</code></sub> | <sub>*Staurogyne repens*</sub> | <sub>Acqua dolce</sub> | <sub>5–10 cm</sub> | <sub>Primo piano</sub> |
 | <img src="docs/thumbs/plants/vallisneria_spiralis.webp" width="140" alt=""> | <sub>Vallisneria<br><code>vallisneria&#95;<wbr>spiralis</code></sub> | <sub>*Vallisneria spiralis*</sub> | <sub>Acqua dolce, Salmastro</sub> | <sub>30–60 cm</sub> | <sub>Sfondo</sub> |
 
+</details>
+
+<a id="invertebrates"></a>
+
 ## Invertebrati (33)
+
+<details>
+<summary>Mostra le 33 specie</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nome</sub> | <sub>Nome scientifico</sub> | <sub>Acqua</sub> | <sub>Taglia</sub> | <sub>Ruolo</sub> |
 |---|---|---|---|---|---|
@@ -224,6 +252,8 @@ Una specie senza video ha un atlante più semplice ricavato da una sola foto (*L
 | <img src="docs/thumbs/invertebrates/tridacna_crocea.webp" width="140" alt=""> | <sub>Tridacna perforante<br><code>tridacna&#95;<wbr>crocea</code></sub> | <sub>*Tridacna crocea*</sub> | <sub>Marino</sub> | <sub>5–15 cm</sub> | <sub>Filtratore · sessile</sub> |
 | <img src="docs/thumbs/invertebrates/spirobranchus_giganteus.webp" width="140" alt=""> | <sub>Verme albero di Natale<br><code>spirobranchus&#95;<wbr>giganteus</code></sub> | <sub>*Spirobranchus giganteus*</sub> | <sub>Marino</sub> | <sub>3–5 cm</sub> | <sub>Filtratore · sessile</sub> |
 | <img src="docs/thumbs/invertebrates/sabellastarte.webp" width="140" alt=""> | <sub>Verme piumino<br><code>sabellastarte</code></sub> | <sub>*Sabellastarte sp.*</sub> | <sub>Marino</sub> | <sub>5–10 cm</sub> | <sub>Filtratore · sessile</sub> |
+
+</details>
 
 Per aggiungere una specie (generazione delle clip, build, pubblicazione), vedere la [documentazione in inglese](README.md).
 

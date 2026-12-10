@@ -23,6 +23,8 @@ Espèces de poissons, coraux, plantes et invertébrés pour la vue aquarium de [
 
 L'intégration télécharge les versions publiées de ce dépôt et les tient à jour (`update.reeftank_catalog`, automatique par défaut) : rien à faire côté Home Assistant.
 
+**Sommaire** : [Comment ça marche](#comment-ça-marche) · [Poissons](#fish) · [Coraux](#corals) · [Plantes](#plants) · [Invertébrés](#invertebrates)
+
 ## Comment ça marche
 
 Chaque poisson est une planche d'images (un atlas WebP) et un descripteur avec ses clips : *nage*, *immobile* et *demi-tour*. La carte les enchaîne, et inverse le demi-tour en miroir pour que le poisson revienne comme il est venu. Voici la nage, le demi-tour et le retour de deux espèces :
@@ -31,9 +33,14 @@ Une espèce sans vidéos a un atlas plus simple, fait à partir d'une seule phot
 
 <table><tr><th></th><th><sub>Poisson-ange empereur</sub></th><th><sub>Poisson-clown</sub></th></tr><tr><td><sub>HD (vidéos)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish.webp" width="288" alt="Poisson-ange empereur — HD (vidéos)"/></td><td align="center"><img src="docs/img/demo-clownfish.webp" width="288" alt="Poisson-clown — HD (vidéos)"/></td></tr><tr><td><sub>LD (une photo)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish-ld.webp" width="288" alt="Poisson-ange empereur — LD (une photo)"/></td><td align="center"><img src="docs/img/demo-clownfish-ld.webp" width="288" alt="Poisson-clown — LD (une photo)"/></td></tr></table>
 
+<a id="fish"></a>
+
 ## Poissons (102)
 
 **HD** : une vraie animation, faite à partir de vidéos. Les autres ont une animation simple faite à partir d'une photo, ou le poisson générique.
+
+<details>
+<summary>Afficher les 102 espèces</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nom</sub> | <sub>Nom scientifique</sub> | <sub>Eau</sub> | <sub>Taille</sub> | <sub>Comportement</sub> | HD |
 |---|---|---|---|---|---|---|
@@ -140,7 +147,14 @@ Une espèce sans vidéos a un atlas plus simple, fait à partir d'une seule phot
 | <img src="docs/thumbs/fish/dichotomyctere_nigroviridis.webp" width="140" alt=""> | <sub>Tétraodon vert<br><code>dichotomyctere&#95;<wbr>nigroviridis</code></sub> | <sub>*Dichotomyctere nigroviridis*</sub> | <sub>Saumâtre</sub> | <sub>10–17 cm</sub> | <sub>Nageur de pleine eau · se cache la nuit</sub> | ✔ |
 | <img src="docs/thumbs/fish/xiphophorus_hellerii.webp" width="140" alt=""> | <sub>Xipho<br><code>xiphophorus&#95;<wbr>hellerii</code></sub> | <sub>*Xiphophorus hellerii*</sub> | <sub>Eau douce</sub> | <sub>6–12 cm</sub> | <sub>En banc · se cache la nuit</sub> | ✔ |
 
+</details>
+
+<a id="corals"></a>
+
 ## Coraux (8)
+
+<details>
+<summary>Afficher les 8 espèces</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nom</sub> | <sub>Nom scientifique</sub> | <sub>Eau</sub> | <sub>Taille</sub> |
 |---|---|---|---|---|
@@ -153,7 +167,14 @@ Une espèce sans vidéos a un atlas plus simple, fait à partir d'une seule phot
 | <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Xénia pulsante<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Marine</sub> | <sub>10–30 cm</sub> |
 | <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoanthus<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Marine</sub> | <sub>5–20 cm</sub> |
 
+</details>
+
+<a id="plants"></a>
+
 ## Plantes (29)
+
+<details>
+<summary>Afficher les 29 espèces</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nom</sub> | <sub>Nom scientifique</sub> | <sub>Eau</sub> | <sub>Taille</sub> | <sub>Zone</sub> |
 |---|---|---|---|---|---|
@@ -187,7 +208,14 @@ Une espèce sans vidéos a un atlas plus simple, fait à partir d'une seule phot
 | <img src="docs/thumbs/plants/vallisneria_spiralis.webp" width="140" alt=""> | <sub>Vallisnérie<br><code>vallisneria&#95;<wbr>spiralis</code></sub> | <sub>*Vallisneria spiralis*</sub> | <sub>Eau douce, Saumâtre</sub> | <sub>30–60 cm</sub> | <sub>Arrière-plan</sub> |
 | <img src="docs/thumbs/plants/egeria_densa.webp" width="140" alt=""> | <sub>Élodée dense<br><code>egeria&#95;<wbr>densa</code></sub> | <sub>*Egeria densa*</sub> | <sub>Eau douce</sub> | <sub>30–100 cm</sub> | <sub>Arrière-plan</sub> |
 
+</details>
+
+<a id="invertebrates"></a>
+
 ## Invertébrés (33)
+
+<details>
+<summary>Afficher les 33 espèces</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nom</sub> | <sub>Nom scientifique</sub> | <sub>Eau</sub> | <sub>Taille</sub> | <sub>Rôle</sub> |
 |---|---|---|---|---|---|
@@ -224,6 +252,8 @@ Une espèce sans vidéos a un atlas plus simple, fait à partir d'une seule phot
 | <img src="docs/thumbs/invertebrates/sabellastarte.webp" width="140" alt=""> | <sub>Ver plumeau<br><code>sabellastarte</code></sub> | <sub>*Sabellastarte sp.*</sub> | <sub>Marine</sub> | <sub>5–10 cm</sub> | <sub>Filtreur · fixé</sub> |
 | <img src="docs/thumbs/invertebrates/spirobranchus_giganteus.webp" width="140" alt=""> | <sub>Ver sapin de Noël<br><code>spirobranchus&#95;<wbr>giganteus</code></sub> | <sub>*Spirobranchus giganteus*</sub> | <sub>Marine</sub> | <sub>3–5 cm</sub> | <sub>Filtreur · fixé</sub> |
 | <img src="docs/thumbs/invertebrates/archaster_typicus.webp" width="140" alt=""> | <sub>Étoile de sable<br><code>archaster&#95;<wbr>typicus</code></sub> | <sub>*Archaster typicus*</sub> | <sub>Marine</sub> | <sub>6–10 cm</sub> | <sub>Détritivore · se déplace sur le fond</sub> |
+
+</details>
 
 Pour ajouter une espèce (génération des clips, construction, publication), voir la [documentation en anglais](README.md).
 

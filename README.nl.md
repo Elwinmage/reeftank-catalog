@@ -23,6 +23,8 @@ Vissen-, koraal-, planten- en ongewervelde soorten voor de aquariumweergave van 
 
 De integratie downloadt de releases van deze repository en houdt ze up-to-date (`update.reeftank_catalog`, standaard automatisch): niets te doen in Home Assistant.
 
+**Inhoud**: [Hoe het werkt](#hoe-het-werkt) · [Vissen](#fish) · [Koralen](#corals) · [Planten](#plants) · [Ongewervelden](#invertebrates)
+
 ## Hoe het werkt
 
 Elke vis is een blad met beelden (een WebP-atlas) en een descriptor met zijn clips: *zwemmen*, *stilstaan* en *keren*. De kaart speelt ze achter elkaar af en spiegelt de keer, zodat de vis terugkeert langs dezelfde weg. Hier het zwemmen, de keer en de terugkeer van twee soorten:
@@ -31,9 +33,14 @@ Een soort zonder video's krijgt een eenvoudiger atlas, gemaakt van één foto (*
 
 <table><tr><th></th><th><sub>Keizersvlinderbaars</sub></th><th><sub>Clownvis</sub></th></tr><tr><td><sub>HD (video's)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish.webp" width="288" alt="Keizersvlinderbaars — HD (video's)"/></td><td align="center"><img src="docs/img/demo-clownfish.webp" width="288" alt="Clownvis — HD (video's)"/></td></tr><tr><td><sub>LD (één foto)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish-ld.webp" width="288" alt="Keizersvlinderbaars — LD (één foto)"/></td><td align="center"><img src="docs/img/demo-clownfish-ld.webp" width="288" alt="Clownvis — LD (één foto)"/></td></tr></table>
 
+<a id="fish"></a>
+
 ## Vissen (102)
 
 **HD**: een echte animatie, gemaakt van video's. De andere hebben een eenvoudige animatie van een foto, of de generieke vis.
+
+<details>
+<summary>De 102 soorten tonen</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Naam</sub> | <sub>Wetenschappelijke naam</sub> | <sub>Water</sub> | <sub>Grootte</sub> | <sub>Gedrag</sub> | HD |
 |---|---|---|---|---|---|---|
@@ -140,7 +147,14 @@ Een soort zonder video's krijgt een eenvoudiger atlas, gemaakt van één foto (*
 | <img src="docs/thumbs/fish/monodactylus_argenteus.webp" width="140" alt=""> | <sub>Zilveren maanvis<br><code>monodactylus&#95;<wbr>argenteus</code></sub> | <sub>*Monodactylus argenteus*</sub> | <sub>Brakwater, Zeewater</sub> | <sub>15–25 cm</sub> | <sub>Scholenvis · verstopt zich 's nachts</sub> | ✔ |
 | <img src="docs/thumbs/fish/xiphophorus_hellerii.webp" width="140" alt=""> | <sub>Zwaarddrager<br><code>xiphophorus&#95;<wbr>hellerii</code></sub> | <sub>*Xiphophorus hellerii*</sub> | <sub>Zoetwater</sub> | <sub>6–12 cm</sub> | <sub>Scholenvis · verstopt zich 's nachts</sub> | ✔ |
 
+</details>
+
+<a id="corals"></a>
+
 ## Koralen (8)
+
+<details>
+<summary>De 8 soorten tonen</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Naam</sub> | <sub>Wetenschappelijke naam</sub> | <sub>Water</sub> | <sub>Grootte</sub> |
 |---|---|---|---|---|
@@ -153,7 +167,14 @@ Een soort zonder video's krijgt een eenvoudiger atlas, gemaakt van één foto (*
 | <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Pompende xenia<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Zeewater</sub> | <sub>10–30 cm</sub> |
 | <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoanthus<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Zeewater</sub> | <sub>5–20 cm</sub> |
 
+</details>
+
+<a id="plants"></a>
+
 ## Planten (29)
+
+<details>
+<summary>De 29 soorten tonen</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Naam</sub> | <sub>Wetenschappelijke naam</sub> | <sub>Water</sub> | <sub>Grootte</sub> | <sub>Zone</sub> |
 |---|---|---|---|---|---|
@@ -187,7 +208,14 @@ Een soort zonder video's krijgt een eenvoudiger atlas, gemaakt van één foto (*
 | <img src="docs/thumbs/plants/vallisneria_spiralis.webp" width="140" alt=""> | <sub>Vallisneria<br><code>vallisneria&#95;<wbr>spiralis</code></sub> | <sub>*Vallisneria spiralis*</sub> | <sub>Zoetwater, Brakwater</sub> | <sub>30–60 cm</sub> | <sub>Achtergrond</sub> |
 | <img src="docs/thumbs/plants/pistia_stratiotes.webp" width="140" alt=""> | <sub>Watersla<br><code>pistia&#95;<wbr>stratiotes</code></sub> | <sub>*Pistia stratiotes*</sub> | <sub>Zoetwater</sub> | <sub>5–15 cm</sub> | <sub>Drijvend</sub> |
 
+</details>
+
+<a id="invertebrates"></a>
+
 ## Ongewervelden (33)
+
+<details>
+<summary>De 33 soorten tonen</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Naam</sub> | <sub>Wetenschappelijke naam</sub> | <sub>Water</sub> | <sub>Grootte</sub> | <sub>Rol</sub> |
 |---|---|---|---|---|---|
@@ -224,6 +252,8 @@ Een soort zonder video's krijgt een eenvoudiger atlas, gemaakt van één foto (*
 | <img src="docs/thumbs/invertebrates/archaster_typicus.webp" width="140" alt=""> | <sub>Zandzeester<br><code>archaster&#95;<wbr>typicus</code></sub> | <sub>*Archaster typicus*</sub> | <sub>Zeewater</sub> | <sub>6–10 cm</sub> | <sub>Detrituseter · kruipt over de bodem</sub> |
 | <img src="docs/thumbs/invertebrates/neritina_natalensis.webp" width="140" alt=""> | <sub>Zebra-nerietslak<br><code>neritina&#95;<wbr>natalensis</code></sub> | <sub>*Neritina natalensis*</sub> | <sub>Zoetwater</sub> | <sub>2–3 cm</sub> | <sub>Algeneter · klimt tegen het glas</sub> |
 | <img src="docs/thumbs/invertebrates/holothuria.webp" width="140" alt=""> | <sub>Zeekomkommer<br><code>holothuria</code></sub> | <sub>*Holothuria sp.*</sub> | <sub>Zeewater</sub> | <sub>15–30 cm</sub> | <sub>Detrituseter · kruipt over de bodem</sub> |
+
+</details>
 
 Om een soort toe te voegen (clips genereren, bouwen, publiceren), zie de [Engelse documentatie](README.md).
 

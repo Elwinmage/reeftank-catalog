@@ -23,6 +23,8 @@ Gatunki ryb, koralowców, roślin i bezkręgowców do widoku akwarium [ha-reef-c
 
 Integracja pobiera wydania tego repozytorium i aktualizuje je (`update.reeftank_catalog`, domyślnie automatycznie): w Home Assistant nie trzeba nic robić.
 
+**Spis treści**: [Jak to działa](#jak-to-działa) · [Ryby](#fish) · [Koralowce](#corals) · [Rośliny](#plants) · [Bezkręgowce](#invertebrates)
+
 ## Jak to działa
 
 Każda ryba to arkusz klatek (atlas WebP) i deskryptor z jej klipami: *pływanie*, *postój* i *zawrót*. Karta odtwarza je jeden po drugim, a zawrót odbija lustrzanie, by ryba wróciła tą samą drogą. Oto pływanie, zawrót i powrót dwóch gatunków:
@@ -31,9 +33,14 @@ Gatunek bez nagrań ma prostszy atlas zrobiony z jednego zdjęcia (*LD*): całe 
 
 <table><tr><th></th><th><sub>Pokolec cesarski</sub></th><th><sub>Błazenek</sub></th></tr><tr><td><sub>HD (nagrania)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish.webp" width="288" alt="Pokolec cesarski — HD (nagrania)"/></td><td align="center"><img src="docs/img/demo-clownfish.webp" width="288" alt="Błazenek — HD (nagrania)"/></td></tr><tr><td><sub>LD (jedno zdjęcie)</sub></td><td align="center"><img src="docs/img/demo-emperor-angelfish-ld.webp" width="288" alt="Pokolec cesarski — LD (jedno zdjęcie)"/></td><td align="center"><img src="docs/img/demo-clownfish-ld.webp" width="288" alt="Błazenek — LD (jedno zdjęcie)"/></td></tr></table>
 
+<a id="fish"></a>
+
 ## Ryby (102)
 
 **HD**: prawdziwa animacja zrobiona z filmów. Pozostałe mają prostą animację ze zdjęcia albo rybę ogólną.
+
+<details>
+<summary>Pokaż gatunki (102)</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nazwa</sub> | <sub>Nazwa naukowa</sub> | <sub>Woda</sub> | <sub>Rozmiar</sub> | <sub>Zachowanie</sub> | HD |
 |---|---|---|---|---|---|---|
@@ -140,7 +147,14 @@ Gatunek bez nagrań ma prostszy atlas zrobiony z jednego zdjęcia (*LD*): całe 
 | <img src="docs/thumbs/fish/ecsenius_bicolor.webp" width="140" alt=""> | <sub>Ślizg dwubarwny<br><code>ecsenius&#95;<wbr>bicolor</code></sub> | <sub>*Ecsenius bicolor*</sub> | <sub>Morska</sub> | <sub>8–10 cm</sub> | <sub>Przydenny · chowa się w nocy</sub> | ✔ |
 | <img src="docs/thumbs/fish/salarias_fasciatus.webp" width="140" alt=""> | <sub>Ślizg kosiarka<br><code>salarias&#95;<wbr>fasciatus</code></sub> | <sub>*Salarias fasciatus*</sub> | <sub>Morska</sub> | <sub>12–14 cm</sub> | <sub>Przydenny · chowa się w nocy</sub> | ✔ |
 
+</details>
+
+<a id="corals"></a>
+
 ## Koralowce (8)
+
+<details>
+<summary>Pokaż gatunki (8)</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nazwa</sub> | <sub>Nazwa naukowa</sub> | <sub>Woda</sub> | <sub>Rozmiar</sub> |
 |---|---|---|---|---|
@@ -153,7 +167,14 @@ Gatunek bez nagrań ma prostszy atlas zrobiony z jednego zdjęcia (*LD*): całe 
 | <img src="corals/xenia/thumb.webp" width="140" alt=""> | <sub>Ksenia pulsująca<br><code>xenia</code></sub> | <sub>*Xenia sp.*</sub> | <sub>Morska</sub> | <sub>10–30 cm</sub> |
 | <img src="corals/zoanthus/thumb.webp" width="140" alt=""> | <sub>Zoantusy<br><code>zoanthus</code></sub> | <sub>*Zoanthus sp.*</sub> | <sub>Morska</sub> | <sub>5–20 cm</sub> |
 
+</details>
+
+<a id="plants"></a>
+
 ## Rośliny (29)
+
+<details>
+<summary>Pokaż gatunki (29)</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nazwa</sub> | <sub>Nazwa naukowa</sub> | <sub>Woda</sub> | <sub>Rozmiar</sub> | <sub>Strefa</sub> |
 |---|---|---|---|---|---|
@@ -187,7 +208,14 @@ Gatunek bez nagrań ma prostszy atlas zrobiony z jednego zdjęcia (*LD*): całe 
 | <img src="docs/thumbs/plants/thalassia_testudinum.webp" width="140" alt=""> | <sub>Trawa żółwia<br><code>thalassia&#95;<wbr>testudinum</code></sub> | <sub>*Thalassia testudinum*</sub> | <sub>Morska</sub> | <sub>10–30 cm</sub> | <sub>Pierwszy plan</sub> |
 | <img src="docs/thumbs/plants/echinodorus_bleheri.webp" width="140" alt=""> | <sub>Żabienica amazońska<br><code>echinodorus&#95;<wbr>bleheri</code></sub> | <sub>*Echinodorus bleheri*</sub> | <sub>Słodkowodna</sub> | <sub>30–50 cm</sub> | <sub>Plan środkowy</sub> |
 
+</details>
+
+<a id="invertebrates"></a>
+
 ## Bezkręgowce (33)
+
+<details>
+<summary>Pokaż gatunki (33)</summary>
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <sub>Nazwa</sub> | <sub>Nazwa naukowa</sub> | <sub>Woda</sub> | <sub>Rozmiar</sub> | <sub>Rola</sub> |
 |---|---|---|---|---|---|
@@ -224,6 +252,8 @@ Gatunek bez nagrań ma prostszy atlas zrobiony z jednego zdjęcia (*LD*): całe 
 | <img src="docs/thumbs/invertebrates/tectus_fenestratus.webp" width="140" alt=""> | <sub>Ślimak trochus<br><code>tectus&#95;<wbr>fenestratus</code></sub> | <sub>*Tectus fenestratus*</sub> | <sub>Morska</sub> | <sub>4–6 cm</sub> | <sub>Glonojad · żyje na dekoracjach</sub> |
 | <img src="docs/thumbs/invertebrates/turbo_fluctuosus.webp" width="140" alt=""> | <sub>Ślimak turbo<br><code>turbo&#95;<wbr>fluctuosus</code></sub> | <sub>*Turbo fluctuosus*</sub> | <sub>Morska</sub> | <sub>4–8 cm</sub> | <sub>Glonojad · wspina się po szybie</sub> |
 | <img src="docs/thumbs/invertebrates/clea_helena.webp" width="140" alt=""> | <sub>Ślimak zabójca<br><code>clea&#95;<wbr>helena</code></sub> | <sub>*Clea helena*</sub> | <sub>Słodkowodna</sub> | <sub>2–3 cm</sub> | <sub>Drapieżnik · porusza się po dnie</sub> |
+
+</details>
 
 Aby dodać gatunek (generowanie klipów, budowanie, publikacja), zobacz [dokumentację w języku angielskim](README.md).
 
