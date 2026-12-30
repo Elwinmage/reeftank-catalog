@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "model": "wan2.2-i2v-a14b",
+  "fps": 16,
+  "models": {
+    "unet_loader": "UnetLoaderGGUF",
+    "high": "Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf",
+    "low": "Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf",
+    "clip": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "vae": "wan_2.1_vae.safetensors"
+  },
+  "presets": {
+    "fast": {
+      "loras_high": [["wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors", 1.0]],
+      "loras_low": [["wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors", 1.0]],
+      "steps": 4,
+      "switch": 2,
+      "cfg": 1.0,
+      "shift": 5.0,
+      "sampler": "euler",
+      "scheduler": "simple"
+    },
+    "quality": {
+      "loras_high": [],
+      "loras_low": [],
+      "steps": 20,
+      "switch": 10,
+      "cfg": 3.5,
+      "shift": 8.0,
+      "sampler": "euler",
+      "scheduler": "simple"
+    }
+  },
+  "negative": "oversaturated, overexposed, static, frozen, blurry, motion blur, low quality, jpeg artifacts, worst quality, deformed, disfigured, extra limbs, extra fingers, fused fingers, distorted body, deformed face, flicker, sudden jump, scene cut, camera shake, text, subtitles, watermark"
+}

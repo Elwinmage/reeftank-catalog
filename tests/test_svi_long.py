@@ -145,6 +145,8 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     Image.fromarray(scene(0)).resize((128, 96), Image.Resampling.NEAREST).save(image)
     fake = FakeComfy()
     monkeypatch.setattr(long, "_call", fake)
+    # the test videos are tiny: a 4:3 picture becomes 64 x 48
+    monkeypatch.setitem(long.RESOLUTIONS, "480", SIZE[0] * SIZE[1])
     return {"spec": spec, "image": image, "work": tmp_path / "work", "comfy": fake}
 
 
@@ -187,7 +189,7 @@ def test_prompts_of_the_segments() -> None:
 def test_the_shipped_settings() -> None:
     spec = long.load_spec()
     assert (spec["frames"] - 1) % 4 == 0
-    assert spec["size"] == [832, 480]  # SVI is trained on 832 x 480
+    assert long.RESOLUTIONS["480"] == 832 * 480  # SVI is trained on 832 x 480
     prompts = long.segment_prompts(spec, 7)
     assert all("[" not in p for p in prompts)
     assert len(set(prompts)) == 7  # one beat per segment, up to 30 s
@@ -347,7 +349,7 @@ def test_a_long_video_from_a_picture(setup: dict[str, Any]) -> None:
         "A fish. Turns. Fixed camera.",
         "A fish. Turns. Fixed camera.",
     ]
-    # the start picture (cropped to the size) is the anchor of every segment
+    # the start picture (scaled, not cut) is the anchor of every segment
     start = np.asarray(Image.open(work / "start.png"))
     assert start.shape == (SIZE[1], SIZE[0], 3)
     assert {w["start"]["inputs"]["image"] for w in fake.queued} == {"demo_start.png"}
@@ -485,3 +487,152 @@ def test_the_server_comes_from_the_environment(
     finally:
         monkeypatch.delenv("COMFY_URL")
         importlib.reload(long)
+
+
+def test_a_black_segment_is_not_kept(setup: dict[str, Any]) -> None:
+    """NaN in the sampling: ComfyUI writes black frames and a NaN latent."""
+    fake = setup["comfy"]
+    history = fake.history
+
+    def broken(workflow: dict[str, Any]) -> dict[str, Any]:
+        entry = history(workflow)
+        if (
+            "previous" in workflow
+            and workflow["sample_high"]["inputs"]["noise_seed"] == 11
+        ):
+            for item in entry["outputs"]["save"]["images"]:
+                fake.made[item["filename"]] = png(
+                    np.zeros((SIZE[1], SIZE[0], 3), np.uint8)
+                )
+        return entry
+
+    fake.history = broken
+    argv = ["run", "demo", "--scene", "test", "--seconds", "2"]
+    assert run(setup, *argv, "--image", str(setup["image"]), "--seed", "10") == 3
+    work = setup["work"] / "demo"
+    assert len(fake.queued) == 2  # stopped: segment 2 never made from a black one
+    assert not (work / "seg01").exists()
+    state = json.loads((work / "long.json").read_text())
+    assert len(state["segments"]) == 1
+    # again with another seed: goes on from segment 1
+    assert run(setup, *argv, "--seed", "50") == 0
+    seeds = [w["sample_high"]["inputs"]["noise_seed"] for w in fake.queued]
+    assert seeds == [10, 11, 51, 52]
+
+
+def test_a_nan_latent_is_seen() -> None:
+    import struct
+
+    def latent(values: np.ndarray, kind: str) -> bytes:
+        raw = values.tobytes()
+        header = json.dumps(
+            {
+                "latent_tensor": {
+                    "dtype": kind,
+                    "shape": [values.size],
+                    "data_offsets": [0, len(raw)],
+                }
+            }
+        ).encode()
+        return struct.pack("<Q", len(header)) + header + raw
+
+    good = np.asarray([0.5, -2.0, 7.0], np.float32)
+    assert not long.latent_is_broken(latent(good, "F32"))
+    assert long.latent_is_broken(latent(np.asarray([1.0, np.nan], np.float32), "F32"))
+    assert long.latent_is_broken(latent(np.asarray([np.inf], np.float16), "F16"))
+    bf16 = (np.asarray([np.nan, 1.0], np.float32).view(np.uint32) >> 16).astype(
+        np.uint16
+    )
+    assert long.latent_is_broken(latent(bf16, "BF16"))
+    assert not long.latent_is_broken(b"not a latent")
+
+
+# ---------------------------------------------------------------------------
+# Any photo, one segment a beat
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("width", "height"),
+    [(1344, 756), (4000, 3000), (3000, 4000), (1080, 1920), (800, 800), (6000, 2000)],
+)
+def test_any_photo_keeps_its_ratio(width: int, height: int) -> None:
+    area = long.RESOLUTIONS["480"]
+    w, h = long.video_size(width, height, area)
+    assert w % 16 == 0 and h % 16 == 0
+    assert abs(w / h - width / height) / (width / height) < 0.05
+    assert 0.85 < w * h / area < 1.15
+    assert long.video_size(1344, 756, area) == (848, 480)
+
+
+def test_the_photo_is_not_cut(tmp_path: Path) -> None:
+    # a portrait photo stored sideways (EXIF orientation 6): turned, then scaled
+    photo = Image.new("RGB", (400, 300), (0, 0, 255))
+    photo.paste((255, 0, 0), (0, 0, 40, 300))  # a red band on the left edge
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    path = tmp_path / "p.jpg"
+    photo.save(path, exif=exif.tobytes())
+    start = long.start_picture(path, long.RESOLUTIONS["480"])
+    assert start.width < start.height  # turned upright
+    assert start.size == long.video_size(300, 400, long.RESOLUTIONS["480"])
+    top = np.asarray(start)[:5].reshape(-1, 3).mean(axis=0)
+    assert top[0] > 200 and top[2] < 60  # the band, now on top, is still there
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="no ffmpeg")
+def test_one_segment_a_beat_without_command(setup: dict[str, Any]) -> None:
+    fake = setup["comfy"]
+    photo = setup["image"].with_name("my photo.png")
+    shutil.copy(setup["image"], photo)
+    argv = [
+        "--image", str(photo),
+        "--prompt", "A walking man. [BEAT]",
+        "--beat", "The man walks on the road, a red car passes.",
+        "--beat", "The man arrives in a little town.",
+    ]  # fmt: skip
+    assert run(setup, *argv) == 0
+    assert [w["positive"]["inputs"]["text"] for w in fake.queued] == [
+        "A walking man. The man walks on the road, a red car passes.",
+        "A walking man. The man arrives in a little town.",
+    ]
+    work = setup["work"] / "my_photo"  # named after the picture
+    assert (work / "my_photo.mp4").exists()
+    state = json.loads((work / "long.json").read_text())
+    assert len(state["prompts"]) == 2 and state["seconds"] is None
+    # again by its name only: the same story, nothing to make
+    assert run(setup, "my_photo") == 0
+    assert len(fake.queued) == 2
+    # one more beat: the story goes on with a third segment
+    more = [*argv, "--beat", "He sits on a bench."]
+    assert run(setup, *more) == 0
+    assert len(fake.queued) == 3
+    assert fake.queued[-1]["positive"]["inputs"]["text"].endswith("bench.")
+
+
+def test_plan_tells_the_size(
+    setup: dict[str, Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    image = str(setup["image"])
+    assert (
+        run(
+            setup,
+            "plan",
+            "--image",
+            image,
+            "--prompt",
+            "x [BEAT]",
+            "--beat",
+            "a",
+            "--beat",
+            "b",
+        )
+        == 0
+    )
+    first = capsys.readouterr().out.splitlines()[0]
+    assert first.startswith("2 segments of 9 frames, 64x48")
+
+
+def test_no_picture_no_name(setup: dict[str, Any]) -> None:
+    with pytest.raises(SystemExit):
+        run(setup, "--prompt", "x")

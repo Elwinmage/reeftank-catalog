@@ -2,10 +2,6 @@
   "version": 2,
   "model": "wan2.2-i2v-a14b+svi-2.0-pro",
   "fps": 16,
-  "size": [
-    832,
-    480
-  ],
   "frames": 81,
   "overlap": 4,
   "motion_latents": 1,
@@ -57,6 +53,18 @@
         "The fish weaves between two corals and comes back towards the middle of the tank.",
         "The fish swims slowly along the corals, its fins moving gently.",
         "The fish keeps swimming calmly through the reef."
+      ]
+    },
+    "manta": {
+      "prompt": "Realistic underwater footage of a tropical coral reef in the open ocean, continuous single shot from a fixed, perfectly still camera, sun rays through the water surface. The same manta ray as in the first image glides through the blue water above the reef, its wide wings flapping slowly and smoothly. [BEAT] A large school of small orange and yellow reef fish swims around the corals, the corals stay in place. Clear blue water, natural light, sharp details, smooth natural motion.",
+      "beats": [
+        "The manta ray swims straight ahead to the left, at a slow, steady speed.",
+        "The manta ray keeps swimming straight to the left, in a straight line, at the same height above the reef.",
+        "The manta ray keeps swimming straight to the left and passes above the middle of the reef.",
+        "The manta ray keeps swimming straight to the left and gets close to the left edge of the frame.",
+        "The manta ray swims out of the frame on the left side and disappears; only its wing tip is still visible, then nothing.",
+        "The manta ray is gone. Only the reef and the school of fish remain, the fish swim calmly around the corals.",
+        "The manta ray is gone and does not come back. The school of fish swims calmly around the corals, sun rays move slowly through the water."
       ]
     }
   }

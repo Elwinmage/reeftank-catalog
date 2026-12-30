@@ -16,6 +16,6 @@ fi
 [ -d venv ] || python3 -m venv venv
 venv/bin/pip install --upgrade pip >/dev/null
 venv/bin/pip install -r requirements.txt
-chmod +x svi-long
+chmod +x svi-long wan-clip
 echo "Ready. Example:"
 echo "  COMFY_URL=http://192.168.0.66:8188 ./svi-long check"

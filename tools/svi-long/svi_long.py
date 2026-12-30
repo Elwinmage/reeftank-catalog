@@ -15,11 +15,15 @@ on any machine that reaches ComfyUI (`--comfy http://server:8188`, or the
 COMFY_URL variable); the models and the nodes are on the server
 (`install_svi.sh`). It needs only Python 3.10+, numpy, Pillow and ffmpeg.
 
-    python svi_long.py plan --seconds 20
     python svi_long.py check --comfy http://192.168.0.66:8188
-    python svi_long.py run demo --image fish_coral.png \\
-        --seconds 20 --comfy http://192.168.0.66:8188
-    python svi_long.py assemble demo --interpolate 32
+    python svi_long.py --image photo.jpg --prompt "A man walking. [BEAT]" \\
+        --beat "He walks along the road, a red car passes." \\
+        --beat "He arrives in a little town." --comfy http://192.168.0.66:8188
+    python svi_long.py assemble photo --interpolate 32
+
+Any photo is used whole (no crop): it is only scaled to about 832x480 pixels
+in its own ratio (`--resolution 720` for 1280x720). There is one segment of
+5 s per `--beat`; `--seconds` gives a length instead.
 
 The work goes to `videos/<name>/` (next to this script, or `--work`): the
 start picture, one folder per segment (its frames and `latent.latent`),
@@ -467,9 +471,46 @@ def choices_of(info: dict[str, Any], node: str, name: str) -> list[str] | None:
 # ---------------------------------------------------------------------------
 
 
-def fit(image: Image.Image, size: tuple[int, int]) -> Image.Image:
-    """The picture cropped to the video size (centred), in RGB."""
-    return ImageOps.fit(image.convert("RGB"), size, Image.Resampling.LANCZOS)
+#: Pixels of a video frame by resolution (Wan 2.2: 480p, the size SVI is
+#: trained on, or 720p, about twice slower)
+RESOLUTIONS = {"480": 832 * 480, "720": 1280 * 720}
+
+
+def video_size(
+    width: int, height: int, area: int, multiple: int = 16
+) -> tuple[int, int]:
+    """The video size of a picture: its own ratio, about `area` pixels, sides
+    rounded to `multiple` (what Wan needs). Nothing is cut off."""
+    scale = math.sqrt(area / (width * height))
+    return (
+        max(multiple, round(width * scale / multiple) * multiple),
+        max(multiple, round(height * scale / multiple) * multiple),
+    )
+
+
+def load_picture(path: Path) -> Image.Image:
+    """A photo as it is shown: turned as its EXIF says, in sRGB, RGB."""
+    image = ImageOps.exif_transpose(Image.open(path))
+    profile = image.info.get("icc_profile")
+    if profile:
+        try:
+            from PIL import ImageCms
+
+            source = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+            target = ImageCms.createProfile("sRGB")
+            image = ImageCms.profileToProfile(image.convert("RGB"), source, target)
+        except Exception:
+            pass
+    return image.convert("RGB")
+
+
+def start_picture(path: Path, area: int) -> Image.Image:
+    """The start picture of a video: the whole photo, scaled to the video size."""
+    image = load_picture(path)
+    size = video_size(image.width, image.height, area)
+    if image.size == size:
+        return image
+    return image.resize(size, Image.Resampling.LANCZOS)
 
 
 def match_colours(
@@ -489,6 +530,34 @@ def match_colours(
         np.clip(f.astype(np.float32) * gain + offset + 0.5, 0, 255).astype(np.uint8)
         for f in frames
     ]
+
+
+def latent_is_broken(blob: bytes) -> bool:
+    """Does a saved latent (safetensors) hold NaN or infinite values?"""
+    import struct
+
+    try:
+        size = struct.unpack("<Q", blob[:8])[0]
+        header = json.loads(blob[8 : 8 + size])
+        info = header["latent_tensor"]
+        start, end = info["data_offsets"]
+        raw = blob[8 + size + start : 8 + size + end]
+        kind = info["dtype"]
+    except (struct.error, ValueError, KeyError, TypeError):
+        return False  # not a latent we can read: let ComfyUI judge
+    if kind == "BF16":
+        data = (np.frombuffer(raw, np.uint16).astype(np.uint32) << 16).view(np.float32)
+    elif kind in ("F16", "F32"):
+        data = np.frombuffer(raw, np.float16 if kind == "F16" else np.float32)
+    else:
+        return False
+    return not bool(np.isfinite(data).all())
+
+
+def frames_are_black(frames: list[np.ndarray]) -> bool:
+    """Is a segment black (what ComfyUI writes when the sampling gave NaN)?"""
+    picks = frames[:: max(1, len(frames) // 8)]
+    return bool(picks) and max(float(f.mean()) for f in picks) < 2.0
 
 
 def segment_dir(work: Path, index: int) -> Path:
@@ -626,18 +695,50 @@ def joined(
 # ---------------------------------------------------------------------------
 
 
+def story_prompts(
+    spec: dict[str, Any], args: argparse.Namespace, state: dict[str, Any]
+) -> list[str]:
+    """The prompt of every segment, one segment (5 s) per beat.
+
+    With `--seconds`, as many segments as needed (the last beat repeated).
+    Without any text, the prompts of the video being made are kept.
+    """
+    told = args.prompt or args.beat or args.scene or args.seconds
+    if not told and state.get("prompts"):
+        return [str(p) for p in state["prompts"]]
+    if args.seconds:
+        fps, frames = int(spec["fps"]), int(spec["frames"])
+        count = segment_count(args.seconds, fps, frames, int(spec["overlap"]))
+    elif args.beat:
+        count = len(args.beat)
+    elif args.prompt:
+        count = 1
+    else:
+        scene = (spec.get("scenes") or {}).get(args.scene or DEFAULT_SCENE) or {}
+        count = max(1, len(scene.get("beats") or []))
+    return segment_prompts(spec, count, args.scene, args.prompt, args.beat)
+
+
+def safe_name(text: str) -> str:
+    """A video name from a file name: letters, digits, `-` and `_` only."""
+    name = "".join(c if c.isalnum() or c in "-_" else "_" for c in text).strip("_")
+    return name or "video"
+
+
 def plan(args: argparse.Namespace) -> int:
     spec = load_spec(args.prompts)
     fps, frames, overlap = int(spec["fps"]), int(spec["frames"]), int(spec["overlap"])
-    count = segment_count(args.seconds, fps, frames, overlap)
-    length = total_frames(count, frames, overlap)
+    prompts = story_prompts(spec, args, {})
+    length = total_frames(len(prompts), frames, overlap)
+    size = ""
+    if args.image is not None:
+        width, height = start_picture(args.image, RESOLUTIONS[args.resolution]).size
+        size = f", {width}x{height}"
     print(
-        f"{count} segments of {frames} frames: {length} frames, "
-        f"{(length - 1) / fps:.1f} s at {fps} fps (cut to {args.seconds:g} s)"
+        f"{len(prompts)} segments of {frames} frames{size}: about "
+        f"{(length - 1) / fps:.0f} s at {fps} fps"
     )
-    for index, text in enumerate(
-        segment_prompts(spec, count, args.scene, args.prompt, args.beat)
-    ):
+    for index, text in enumerate(prompts):
         print(f"[{index}] {text}")
     return 0
 
@@ -668,16 +769,19 @@ def check(args: argparse.Namespace) -> int:
 
 def run(args: argparse.Namespace) -> int:
     spec = load_spec(args.prompts)
+    if not args.name:
+        if args.image is None:
+            raise SystemExit("give --image (and/or a name to go on with a video)")
+        args.name = safe_name(args.image.stem)
     work = args.work / args.name
     work.mkdir(parents=True, exist_ok=True)
-    size = (int(spec["size"][0]), int(spec["size"][1]))
     fps, frames, overlap = int(spec["fps"]), int(spec["frames"]), int(spec["overlap"])
 
     state = _read_json(work / STATE)
     if args.redo_all:
         state = {}
     if args.image is not None:
-        start = fit(Image.open(args.image), size)
+        start = start_picture(args.image, RESOLUTIONS[args.resolution])
         if (work / START).exists() and state.get("segments"):
             old = np.asarray(Image.open(work / START).convert("RGB"))
             if not np.array_equal(old, np.asarray(start)):
@@ -687,8 +791,9 @@ def run(args: argparse.Namespace) -> int:
         start.save(work / START)
     if not (work / START).exists():
         raise SystemExit(f"{work}: no start picture yet (--image)")
-    count = segment_count(args.seconds, fps, frames, overlap)
-    prompts = segment_prompts(spec, count, args.scene, args.prompt, args.beat)
+    size = Image.open(work / START).size
+    prompts = story_prompts(spec, args, state)
+    count = len(prompts)
     base_seed = state.get("seed") if args.seed is None else args.seed
     if base_seed is None:
         base_seed = random.randrange(1 << 48)
@@ -705,6 +810,7 @@ def run(args: argparse.Namespace) -> int:
             "overlap": overlap,
             "size": list(size),
             "seconds": args.seconds,
+            "prompts": prompts,
             "segments": done,
         }
     )
@@ -728,21 +834,32 @@ def run(args: argparse.Namespace) -> int:
             seed=seed,
             prefix=f"reeftank_long/{args.name}_s{index:02d}",
         )
-        print(f"segment {index + 1}/{count}...", flush=True)
+        print(f"segment {index + 1}/{count} ({size[0]}x{size[1]})...", flush=True)
         prompt_id = queue(args.comfy, workflow)
         outputs = wait(args.comfy, prompt_id, args.timeout, args.poll)
         made = [
-            np.asarray(fit(Image.open(io.BytesIO(fetch(args.comfy, item))), size))
+            np.asarray(Image.open(io.BytesIO(fetch(args.comfy, item))).convert("RGB"))
             for item in files_of(outputs, "images")
         ]
         if index > 0 and overlap and spec.get("color_match"):
             # frames 1.. of a next segment play again the end of the one before
             before = read_segment(segment_dir(work, index - 1))[-overlap:]
             made = match_colours(made, made[1 : overlap + 1], before)
+        latent = fetch(args.comfy, files_of(outputs, "latents")[-1])
+        if frames_are_black(made) or latent_is_broken(latent):
+            # Kept out: the next segment would start on it and be black too
+            print(
+                f"segment {index + 1}/{count} is black (NaN in the sampling): "
+                "not kept. Run again with another seed, e.g.\n"
+                f"  svi-long {args.name} --seed {random.randrange(1 << 31)}\n"
+                "If it happens again, start ComfyUI with --bf16-unet "
+                "--force-upcast-attention (or --force-fp32)."
+            )
+            _write_json(work / STATE, state)
+            return 3
         folder = segment_dir(work, index)
         write_frames(folder, made)
-        latent = files_of(outputs, "latents")[-1]
-        (folder / LATENT).write_bytes(fetch(args.comfy, latent))
+        (folder / LATENT).write_bytes(latent)
         done.append(
             {
                 "seed": seed,
@@ -817,6 +934,17 @@ def assemble(args: argparse.Namespace) -> int:
     return 0
 
 
+COMMANDS = ("plan", "check", "run", "assemble")
+
+
+def global_options(argv: list[str]) -> int:
+    """Where the options common to every command (`--work`, `--prompts`) end."""
+    index = 0
+    while index < len(argv) and argv[index] in ("--work", "--prompts"):
+        index += 2
+    return index
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
@@ -826,10 +954,21 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
 
     def story(sub: argparse.ArgumentParser) -> None:
-        sub.add_argument("--seconds", type=float, default=20.0)
-        sub.add_argument("--scene", help=f"a scene of the prompts ({DEFAULT_SCENE})")
-        sub.add_argument("--prompt", help="own prompt ([BEAT]: where the beat goes)")
-        sub.add_argument("--beat", action="append", help="one per segment (repeat)")
+        sub.add_argument("--image", type=Path, help="the start picture (any photo)")
+        sub.add_argument(
+            "--resolution",
+            choices=sorted(RESOLUTIONS),
+            default="480",
+            help="480 (default, about 832x480 in the photo's ratio) or 720",
+        )
+        sub.add_argument("--prompt", help="the text of the video ([BEAT]: the beat)")
+        sub.add_argument(
+            "--beat", action="append", help="what happens in a 5 s segment (repeat)"
+        )
+        sub.add_argument("--scene", help=f"a scene of svi_long.json ({DEFAULT_SCENE})")
+        sub.add_argument(
+            "--seconds", type=float, help="length instead of one segment a beat"
+        )
 
     def encoding(sub: argparse.ArgumentParser) -> None:
         sub.add_argument("--out", type=Path, help="default: <work>/<name>/<name>.mp4")
@@ -858,9 +997,8 @@ def main(argv: list[str] | None = None) -> int:
     story(sub)
     sub = commands.add_parser("check", help="are the nodes and the models there?")
     sub.add_argument("--comfy", default=DEFAULT_COMFY)
-    sub = commands.add_parser("run", help="make (or go on making) a long video")
-    sub.add_argument("name")
-    sub.add_argument("--image", type=Path, help="the start picture")
+    sub = commands.add_parser("run", help="make (or go on making) a video")
+    sub.add_argument("name", nargs="?", help="default: the name of the picture")
     story(sub)
     sub.add_argument("--comfy", default=DEFAULT_COMFY)
     sub.add_argument("--seed", type=int, help="seed of the first segment (+1 each)")
@@ -873,6 +1011,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_argument("name")
     encoding(sub)
 
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not any(a in COMMANDS for a in argv) and not {"-h", "--help"} & set(argv):
+        argv.insert(global_options(argv), "run")  # `svi-long --image ...` is `run`
     args = parser.parse_args(argv)
     args.work = args.work or HERE / "videos"
     args.comfy = getattr(args, "comfy", "").rstrip("/")
